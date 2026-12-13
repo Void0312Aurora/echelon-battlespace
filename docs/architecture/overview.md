@@ -1,0 +1,160 @@
+# Architecture Overview
+
+**Status:** Initial design sketch; all proposals are subject to the project RFC.
+
+This document records the current architectural direction for Echelon: Battlespace. It is intentionally a conceptual overview, not a specification of implemented APIs.
+
+## 1. System boundary
+
+The project is a player-facing consumer of Echelon-Forge (E-F).
+
+- **E-F owns authoritative simulation state and simulation dynamics.**
+- **The game client owns presentation, player input, observation interfaces, and game-specific interaction.**
+- A client adapter translates between the E-F contracts and the game-facing systems.
+- The game must not create a second, conflicting authority for simulation truth.
+
+Whether E-F is hosted in-process or as a separate process is an implementation decision to be made from build complexity, deployment requirements, and measured performance. The integration boundary should remain stable across either choice.
+
+## 2. Orthogonal interaction dimensions
+
+Traditional game labels often bundle several independent decisions. This project should keep them separate.
+
+| Dimension | Examples |
+| --- | --- |
+| Decision source | Human, scripted policy, learned policy, LLM-backed policy, external service |
+| Control scope | Strategic/operational, formation, individual entity |
+| Observation perspective | Global map, tactical top-down, isometric, third-person, first-person |
+| Input modality | Mouse, keyboard, controller, touch, external interface |
+| Representation | Symbol, sprite, layered sprite, billboard/impostor, mesh, specialized view |
+
+A combination is valid when the relevant observation, action, authority, and presentation contracts are satisfied. No dimension should force a particular value in another dimension.
+
+## 3. Human interaction as a decision source
+
+Human input should enter the simulation through an adapter that implements the appropriate Agent/Policy-facing contract.
+
+Conceptual flow:
+
+```text
+Human device input
+    -> Game input adapter
+    -> Human decision adapter / Policy
+    -> Agent action and authority boundary
+    -> E-F runtime
+    -> Authoritative world state
+```
+
+The client should not translate raw input directly into writes to authoritative simulation state.
+
+A player may occupy different decision positions without changing the underlying world:
+
+- issue organizational or mission-level commands;
+- control a formation or subordinate Agent;
+- directly control an individual entity.
+
+Control handoff needs explicit semantics: policy suspension or replacement, authority limits, parent-command behavior, and restoration of the previous policy. These are open design questions.
+
+## 4. Observation and authority
+
+Observation is not equivalent to unrestricted access to the world state.
+
+The client should render and expose only information admitted to the relevant player role or Agent. Different control positions may have different observation and action contracts.
+
+The architecture should distinguish:
+
+- authoritative world state;
+- observations available to a human or Agent;
+- internal Agent state such as memory or belief;
+- proposed actions;
+- actions admitted by authority and runtime contracts.
+
+## 5. Representation system
+
+A semantic world object may have multiple visual representations. Representation is a client-side interpretation of world identity, state, geometry, and presentation metadata; it is not the owner of simulation truth.
+
+Candidate representation families:
+
+- map symbols and tactical markers;
+- directional spritesheets and animated sprites;
+- layered sprites (for independently articulated parts);
+- billboards and impostors;
+- low- or high-detail meshes;
+- specialized first-person or close-up views.
+
+Representation selection may depend on view context, distance, object role, available assets, and performance budget. Switching representation must not change the object's authoritative identity or simulation state.
+
+A first-person view is optional, not a foundational requirement. Individual-unit control can be presented through a top-down or pseudo-3D view.
+
+## 6. Asset and visual compatibility
+
+The project should distinguish semantic content from visual assets.
+
+A visual asset contract may eventually describe:
+
+- geometry, scale, origin, orientation, and coordinate conventions;
+- material slots and texture semantics;
+- skeleton profiles, animation slots, and attachment points where relevant;
+- LODs and representation variants;
+- visual-state bindings;
+- package identity, version, dependencies, and compatibility declarations.
+
+Visual compatibility has several distinct concerns:
+
+1. Technical compatibility: file formats, units, UVs, normals, material interfaces.
+2. Spatial compatibility: texel density, tiling, seams, and texture boundaries.
+3. Rendering compatibility: shader requirements, color spaces, lighting assumptions, and render-pipeline support.
+4. Art-direction compatibility: palette, detail density, proportions, and visual style.
+
+The project should provide importers, validation, preview scenes, diagnostics, and documented profiles. It cannot guarantee that arbitrary community assets will be aesthetically compatible.
+
+Visual material properties must remain distinct from simulation properties. Replacing a wall texture must not silently change its physical or semantic properties.
+
+## 7. Customization surface
+
+Customization should be tiered rather than treated as one unrestricted mod interface.
+
+| Tier | Extension surface | Intended users |
+| --- | --- | --- |
+| Scenario | Initial conditions, factions, objectives, rules | Players and scenario authors |
+| Content | Semantic object definitions and reusable assemblies | Advanced creators |
+| Assets | Models, sprites, textures, animation, audio | Artists |
+| Visuals | Materials, shaders, visual profiles, effects | Technical artists |
+| Interaction | UI, HUD, camera and control profiles | UI/gameplay developers |
+| Simulation | Policies and approved E-F extensions | Programmers and researchers |
+| Rendering/engine | Renderer extensions or custom engine builds | Advanced developers |
+
+Packages need explicit identity, versions, dependencies, conflicts, and load/override rules. Arbitrary code and shaders must not be treated as trusted merely because they are distributed as a mod package. Sandboxing, permissions, and resource budgets remain open design topics.
+
+## 8. Engine strategy
+
+Godot 4 is the current preferred candidate because of its open-source license, C++ extension support, and accessible editor/tooling. This is not yet a frozen decision.
+
+Initial preference:
+
+- use stock Godot APIs where possible;
+- use GDExtension for native integration and specialized functionality;
+- keep the E-F bridge independent from Godot-specific presentation code;
+- avoid a long-lived engine fork until profiling or a concrete feature demonstrates that supported extension points are insufficient.
+
+## 9. World creation and external tools
+
+A dedicated world-generation/compiler toolchain is under consideration. It should not be assumed to be part of this repository or coupled to Godot.
+
+Potential inputs include external geospatial data, procedural generators, manual authoring, and community packages. The output should preserve semantic world data separately from engine-specific visual resources.
+
+The boundary between a future World Compiler and E-F's existing Scenario Compiler must be designed with E-F maintainers; this project should not duplicate or redefine E-F contracts unilaterally.
+
+## 10. Open architectural questions
+
+- What is the minimal stable E-F client contract?
+- Which E-F observation/action and authority contracts are required for human control?
+- How should control handoff between Human Policy and automated Policy work?
+- What is the first representation contract that supports both sprites and meshes?
+- How should spritesheet direction, animation state, layered articulation, and impostor capture be described?
+- How should visual state be derived from authoritative world state?
+- Which asset validation checks can be automated reliably?
+- How should package dependencies, conflicts, permissions, and overrides work?
+- What is the smallest useful editor and mod SDK?
+- Which capabilities genuinely require engine source changes?
+
+See the project RFC for the discussion scope and decision process.
