@@ -1,0 +1,76 @@
+# Echelon: Battlespace
+
+> A customizable, world-driven simulation game built around hierarchical human and AI interaction.
+
+**Repository:** `echelon-battlespace`  
+**Project status:** Early concept / architecture exploration  
+**Current engine preference:** Godot 4 (not yet frozen as an implementation decision)  
+**Simulation backend:** [Echelon-Forge](https://github.com/Void0312Aurora/Echelon-Forge)
+
+Echelon: Battlespace is an independent game project exploring a different way to interact with large-scale, customizable simulations. It is not intended to be constrained to a conventional RTS/FPS genre boundary.
+
+The central idea is that a player can participate in a simulated world at different decision levels: issuing high-level organizational commands, controlling a formation, or directly controlling an individual unit. Human input is treated as one possible decision source for an Agent/Policy interface, alongside scripted, learned, or other custom policies.
+
+The camera, interaction method, control scope, and visual representation should remain independently composable.
+
+## Project direction
+
+The project aims to explore:
+
+- **A shared simulation world:** consume the authoritative world state and dynamics provided by Echelon-Forge rather than reimplementing domain simulation in the game client.
+- **Hierarchical interaction:** let a human participate at different Agent/Policy decision positions, subject to observation and authority contracts.
+- **Decoupled interaction dimensions:** control scope, observation perspective, input device, and visual representation are independent choices.
+- **Multiple representations:** map symbols, spritesheets, billboards/impostors, layered sprites, and 3D meshes may represent the same semantic world object at different scales or contexts.
+- **Deep customizability:** scenarios, content, models, textures, materials, shaders, animation, UI, interaction profiles, and advanced rendering extensions should have explicit extension boundaries.
+- **Community creation:** provide stable asset/content contracts and validation tools so independently created resources can be composed safely and predictably.
+
+## Architectural boundary
+
+Echelon-Forge remains the simulation authority. This repository is intended to own the player-facing client and game-specific systems, including:
+
+- observation and interaction adapters;
+- camera, view, and control interfaces;
+- visual representation resolution and rendering;
+- asset import, validation, packaging, and mod discovery;
+- game UI and presentation.
+
+The client must not silently become the authority for simulation state. Visual changes must not implicitly alter authoritative simulation semantics.
+
+A separate World Compiler / world-generation project is being considered, but its repository boundary and contracts have not yet been decided. This project should avoid depending on a particular generator or terrain source prematurely.
+
+## Initial design principles
+
+1. **Simulation truth is separate from presentation.**
+2. **Human input is a Policy implementation, not a direct write into world state.**
+3. **Control scope is independent of camera perspective and representation.**
+4. **Visual representation is replaceable and may be 2D, 2.5D, impostor-based, or 3D.**
+5. **Custom content is composed through explicit contracts, not filename conventions or load-order accidents.**
+6. **Prefer stock Godot and GDExtension first; only consider an engine fork when a demonstrated requirement cannot be met through supported extension points.**
+7. **Do not assume every world object needs a production-quality 3D model or first-person representation.**
+
+## Early prototype direction
+
+The first useful prototype should prove the integration and interaction model rather than content volume:
+
+- load and visualize a small E-F-driven world;
+- inspect and select semantic entities;
+- expose at least one human-controlled Agent through a Policy-compatible adapter;
+- switch between organizational commands and individual-unit control;
+- use a low-cost representation such as sprites or impostors where appropriate;
+- demonstrate that a visual asset can be replaced without changing simulation truth.
+
+The exact engine integration mode, first scenario, visual style, and implementation milestones remain open for the RFC discussion.
+
+## Repository status
+
+This repository is currently a documentation and architecture starting point. It does **not** yet contain a playable game, a Godot project, a stable SDK, a finalized asset contract, or a production-ready mod system. Statements above describe project intent, not implemented capabilities.
+
+See:
+
+- [Architecture overview](docs/architecture/overview.md)
+- [Initial roadmap](docs/roadmap.md)
+- [Architecture RFC](https://github.com/Void0312Aurora/echelon-battlespace/issues/1) (once created)
+
+## License
+
+The project license has not yet been selected. Do not assume that the MIT license of Godot, or the license of Echelon-Forge, automatically determines the license of this repository or of third-party assets.
