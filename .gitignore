@@ -1,0 +1,10 @@
+# Local experiment/replay workspaces and retained evidence are not source assets.
+/tmp/
+__pycache__/
+*.py[cod]
+*.blend1
+
+# Keep only the lightweight directory explanation eligible for source control.
+# Images, meshes, textures, archives, run manifests and historical scripts stay local.
+/artifacts/*
+!/artifacts/README.md
