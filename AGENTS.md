@@ -1,0 +1,13 @@
+# Developer and Agent Entry Point
+
+This is routing, not a second policy source.
+
+- [Contribution and documentation rules](<CONTRIBUTING.md>)
+- [Documentation map and authority](<docs/README.md>)
+- [Exploratory architecture](<docs/architecture/overview.md>)
+- [Art procedures and research](<docs/art/README.md>)
+- [Maintained tools and validation](<tools/README.md>)
+
+Read the owning implementation and its stated evidence before changing behavior.
+Keep changes within this independent repository unless the task explicitly
+includes another repository. Update real consumers when moving or retiring a page.
