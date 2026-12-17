@@ -67,9 +67,17 @@ This repository is currently a documentation and architecture starting point. It
 
 See:
 
-- [Architecture overview](docs/architecture/overview.md)
-- [Initial roadmap](docs/roadmap.md)
-- [Architecture RFC](https://github.com/Void0312Aurora/echelon-battlespace/issues/1) (once created)
+- [Documentation map and authority](<docs/README.md>)
+- [Contribution and maintenance rules](<CONTRIBUTING.md>)
+- [Local results and retained evidence](<artifacts/README.md>)
+- [Architecture RFC](https://github.com/Void0312Aurora/echelon-battlespace/issues/1)
+
+The art research currently verifies a fixed-community-mesh multi-view rendering method,
+not a mother-vehicle reconstruction or a production-ready game asset. Historical
+failed experiments and corrected interpretations are retained with the results.
+The results directory is local-only: Git excludes its contents except a lightweight
+README. Research images, models, archives, and run evidence are not uploaded with
+the source repository, and source-only clones do not include them.
 
 ## License
 
