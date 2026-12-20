@@ -8,7 +8,8 @@ it has no playable client, stable SDK, or accepted production asset contract.
 
 - [Architecture overview](<architecture/overview.md>) — proposed client/simulation
   boundary and open design questions, not implemented APIs.
-- [Initial roadmap](<reference/roadmap.md>) — exploratory milestones, not delivery commitments.
+- [Development roadmap](<reference/roadmap.md>) — proposed phase outcomes and
+  long-lived workstreams, not delivery commitments.
 - [Art procedures and research](<art/README.md>) — specialized procedure owners and
   dated findings, with their unresolved limitations.
 - [Contribution rules](<../CONTRIBUTING.md>) — documentation placement, lifecycle,
@@ -22,12 +23,18 @@ Types come first and topics second. The current maintained surface is small:
 |---|---|
 | Architecture | [Exploratory system overview](<architecture/overview.md>) |
 | Repository maintenance rules | [Contributing](<../CONTRIBUTING.md>) |
-| Reference / planning status | [Exploratory roadmap](<reference/roadmap.md>) |
+| Reference / planning status | [Development roadmap](<reference/roadmap.md>) |
 
 Add specifications, decisions, reference, guides, tutorials, or explanations only
 for an independent need. Do not create empty trees or relocate a specialized
 procedure merely to populate this table. Directory placement does not approve a
 proposal. Local source/tool READMEs remain concise responsibility and usage routes.
+
+## Planning and delivery
+
+Start with the [roadmap](<reference/roadmap.md>) for phase intent and use the
+[project planning rules](<../CONTRIBUTING.md#project-planning-and-delivery>)
+for milestones, issues, decision records and delivery evidence.
 
 ## Specialized material
 

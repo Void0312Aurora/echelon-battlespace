@@ -43,6 +43,25 @@ owner before changing a maintained interface or rule.
   an English index or summary is not that translation. Historical reports and
   frozen evidence retain their original language and identifiers.
 
+## Project planning and delivery
+
+Use the [development roadmap](<docs/reference/roadmap.md>) for phase intent,
+workstreams and milestone dependencies. Keep the architecture overview focused
+on system boundaries and accepted versus proposed structure. RFC issues are
+discussion and decision records, not automatically implementation authorization.
+
+Use GitHub Milestones to group bounded, approved execution issues. Their
+descriptions state the deliverable, exit evidence, and link to the roadmap.
+Keep changing task status and detailed acceptance evidence with the owning
+issue or PR rather than maintaining duplicate checklists in living prose. Close a milestone only after its actual agreed outcome and
+limitations have been reviewed. Do not create an artificial date, empty
+milestone, speculative backlog, or permanent work ledger without a product need.
+
+Before opening a nontrivial implementation issue, identify its owner, bounded
+scope, dependencies, and observable completion criteria. Record accepted durable
+design decisions in the existing type-first documentation layout; use the
+maintainer's decision process for changed boundaries and external dependencies.
+
 ## Evidence and publication
 
 Use `tmp/<run-id>/` for local runs, replay copies, temporary audits, logs, and
