@@ -68,6 +68,7 @@ This repository is currently a documentation and architecture starting point. It
 See:
 
 - [Documentation map and authority](<docs/README.md>)
+- [Development roadmap](<docs/reference/roadmap.md>)
 - [Contribution and maintenance rules](<CONTRIBUTING.md>)
 - [Local results and retained evidence](<artifacts/README.md>)
 - [Architecture RFC](https://github.com/Void0312Aurora/echelon-battlespace/issues/1)
