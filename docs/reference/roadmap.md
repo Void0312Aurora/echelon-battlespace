@@ -3,15 +3,13 @@
 **Status:** Draft for maintainer review. Milestone names, scope, and ordering
 below are proposals, not release dates or implementation commitments.
 
-The roadmap organizes Battlespace as a customizable game product. It describes
-the outcomes of development phases, not a second technical specification, a
-per-task checklist, or evidence of current implementation. The
-[architecture overview](<../architecture/overview.md>) and the
+This roadmap covers the complete product direction of Echelon: Battlespace,
+a highly customizable game built around a shared Echelon-Forge (E-F) world.
+It includes the product's integration and dependency outcomes as well as
+its own client, presentation, interaction, content, and tooling work.
+The [architecture overview](<../architecture/overview.md>) and
 [architecture RFC](https://github.com/Void0312Aurora/echelon-battlespace/issues/1)
-remain the places to discuss technical boundaries. External project work and
-unresolved integrations require their owners' separate review; this client-side
-planning draft neither changes those contracts nor authorizes work in another
-repository.
+own technical design discussion; the roadmap owns phase intent.
 
 ## Workstreams
 
@@ -20,86 +18,143 @@ Milestones select bounded increments from the relevant workstreams.
 
 | Workstream | Product responsibility |
 | --- | --- |
-| Application and foundation | Application organization, build and launch workflow, project configuration, review and validation. |
-| World and presentation | Visual scene organization, fictional environment assets, camera, representation, rendering, animation and audio. |
-| Player experience | Interface layout, accessibility, selection, input and view preferences. |
-| Assets and content | Visual asset import, metadata, compatibility, content packaging and appearance customization. |
-| Game product | Menus, local preferences, onboarding, authored demonstrations, release and distribution experience. |
-| Creator tooling | Asset preview, import diagnostics, content authoring and validation. |
+| Application, foundation and integration | Application organization, integration boundaries and dependency compatibility, build, launch, configuration and validation. |
+| World and presentation | Shared-world visual presentation, spatial organization, camera, interchangeable representations, rendering, animation and audio. |
+| Player experience | Hierarchical participation as described in the architecture RFC, independently composable view, input and interface profiles, accessibility and selection. |
+| Assets and content | Semantic/content references, visual asset import and validation, appearance profiles, packages, customization, and compatibility with shared resource governance. |
+| Game product | Scenario and session experience, menus, local preferences, supported persistence and playback, onboarding, release and distribution. |
+| Creator tooling | Content authoring, scene and asset preview, import diagnostics, validation and community creation workflows. |
+
+## Integration and dependency boundaries
+
+Assigning an external responsibility to its owner does not remove its
+integration outcome from the Battlespace roadmap.
+
+- E-F owns authoritative simulation semantics and execution. The game
+  consumes documented, owner-supported capabilities; it does not create a
+  competing simulation authority.
+- The proposed [Unified Asset Architecture (UAA)](https://github.com/Void0312Aurora/Echelon-Forge/issues/564)
+  is a shared resource governance direction, not an already available asset
+  SDK. Battlespace owns its visual asset interpretation, presentation
+  bindings and creator experience.
+- World Compiler responsibilities and availability remain subject to their
+  own design decisions. Do not assume a particular world generator is
+  available or required for an early, bounded prototype.
+- Engine and third-party asset dependencies require supported versions,
+  compatibility evidence and appropriate rights.
+
+Record material dependencies, their owners, evidence, availability and the
+affected milestone. External implementation work needs separate owner
+approval; this roadmap is not authorization to change another repository.
+An unresolved mandatory dependency remains visible as a blocker or an
+explicitly reviewed scope decision. A local test double or standalone visual
+demo can validate a client increment, but does not establish integration or
+complete-project acceptance.
 
 ## Milestones
 
 The first phase should have a concrete, reviewable scope before implementation
 issues are opened. Later milestones remain candidates until the preceding
 work establishes the necessary evidence. A milestone may include work across
-multiple workstreams.
+multiple workstreams. Demonstrations and early verification should use small,
+synthetic, non-combat fixtures so that evidence is proportionate to the
+architecture question.
 
 ### M0 — Architecture & Foundation
 
 - Reconcile the project introduction, architecture overview, and roadmap.
-- Identify application responsibilities, externally owned dependencies, and
-  unresolved architecture decisions without claiming new capabilities.
+- Establish the proposed application responsibilities and integration
+  boundary; review the actual availability of externally owned capabilities,
+  supported data-source, resource and application-lifecycle interfaces,
+  and unresolved dependencies.
+- Decide the initial engine and development workflow using a bounded
+  technical experiment, documenting what the experiment does and does not
+  establish about project integration.
 - Establish a supported project setup and a minimal engine-side presentation
-  experiment using synthetic, non-combat fixtures.
-- Record the evidence and limitations of the selected development workflow.
+  experiment; record the evidence, dependency gaps and limitations.
 
-**Exit evidence:** Reviewed project boundaries and a reproducible, bounded
+**Exit evidence:** Reviewed project boundaries, an explicit integration
+direction and dependency status, and a reproducible, bounded
 application/visual prototype with documented setup and limitations. Decisions
-accepted during this phase have their own canonical record.
+accepted during this phase have their own canonical record. Missing external
+contracts are identified rather than represented as implemented capabilities.
 
 ### M1 — World Presentation
 
-- Display an authored fictional environment and generic objects using
-  placeholder or rights-cleared assets.
+- Establish a usable visual presentation of a small fictional world and
+  generic objects through the agreed, supported E-F data-source boundary.
+- Demonstrate that the shared-world display derives from the authorized
+  source rather than a separately simulated client world.
 - Establish a usable camera, selection display, and visual scene organization.
-- Demonstrate interchangeable visual representations and animation playback.
-- Check visual correctness and ordinary rendering performance within the
-  chosen synthetic scene.
+- Demonstrate interchangeable visual representations and animation playback;
+  check visual correctness and ordinary rendering performance.
 
-**Exit evidence:** A reproducible standalone visual prototype that can be
-inspected without external runtime or research data.
+**Exit evidence:** A reproducible viewer whose E-F data-source integration
+and client presentation have both been demonstrated for a bounded, non-combat
+fixture. Standalone visual testing is an intermediate increment, not a
+substitute for the agreed source integration.
 
 ### M2 — Interactive Prototype
 
 - Provide cohesive camera, view, selection, and interface interaction.
-- Demonstrate that input preferences and view/interface profiles are
-  independently configurable.
-- Validate the interaction flow using local, synthetic scenes and
-  clearly bounded presentation-only examples.
+- Demonstrate the independence of input, view/interface profiles, and the
+  participation context in the product's architecture.
+- Review and demonstrate an owner-supported, bounded non-combat interaction
+  flow through the agreed E-F integration boundary; preserve the external
+  authority and information boundaries.
+- Keep optional views and representations independent of the game object's
+  identity.
 
-**Exit evidence:** A coherent, user-testable client interaction prototype.
-This is not acceptance of external simulation or authority contracts.
+**Exit evidence:** A coherent, user-testable integrated interaction
+prototype, with supported behavior and limitations identified. Standalone
+UI demonstrations do not establish support for unverified external contracts.
 
 ### M3 — Content & Customization
 
 - Establish a minimal visual asset import and validation workflow.
-- Demonstrate replacing a visual model, material, or appearance profile.
-- Organize optional visual content packages with explicit metadata,
-  compatibility and attribution.
+- Demonstrate replacing a visual model, material, or appearance profile
+  without changing the underlying authoritative semantics.
+- Organize optional content packages with explicit metadata, compatibility,
+  attribution and trust boundaries.
+- Review compatibility with the shared asset and world/scenario resource
+  directions; demonstrate a bounded, approved customization workflow
+  with independently authored content.
+- Preserve the customization tiers described in the architecture overview,
+  including externally owned extension surfaces; distinguish supported
+  content changes from proposed extension capabilities.
 - Provide actionable import diagnostics and a basic preview workflow.
 
-**Exit evidence:** An independently authored, rights-cleared visual package
-can be imported, checked, and used through documented behavior. Shared or
-external asset contracts remain subject to their own owners' decisions.
+**Exit evidence:** A rights-cleared external content example can be imported,
+checked, and used in the supported integrated product. Shared or external
+asset contracts and unsupported content extensions retain their own owner's
+decision and acceptance requirements.
 
 ### M4 — Game Product
 
-- Bring together a coherent application shell, menus, onboarding, configuration,
-  and authored demonstration content.
-- Establish local preference persistence, understandable error handling,
-  and an ordinary launch and distribution workflow.
+- Bring together a coherent, playable product increment with an integrated
+  game experience, application shell, menus, onboarding, configuration,
+  and authored content.
+- Provide an appropriate scenario/session experience and explicitly supported
+  persistence and playback features; distinguish actual support from
+  presentation-only demonstrations.
+- Establish understandable error handling, local preferences, and an
+  ordinary launch and distribution workflow.
 - Document the demonstrated product scope and remaining dependencies.
 
-**Exit evidence:** A self-contained, usable product increment with a
-documented launch path, bounded content, and verification evidence. Do not
-describe unimplemented external functionality as part of a completed release.
+**Exit evidence:** A self-contained, usable game product increment within
+its reviewed supported scope, with a documented launch path and
+end-to-end verification evidence. Do not describe incomplete integrations
+or unimplemented external functionality as part of a completed release.
 
 ### M5 — Expansion
 
-Potential directions include improved rendering performance, advanced creator
-tools, accessibility, broader platform support, and additional community
-content. Scope and release criteria should follow measured requirements and
-maintainer decisions rather than an advance implementation commitment.
+Potential directions include broader fictional-world and content coverage,
+production art and animation workflows, optional close-up views, improved
+rendering performance, advanced creator tools, accessibility, additional
+engine extensions, broader platform and multiplayer support, and community
+content distribution. Scope, dependency implications and release criteria should follow
+measured requirements and maintainer decisions rather than an advance
+implementation commitment.
 
 ## Planning and evidence
 

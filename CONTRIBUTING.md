@@ -53,8 +53,9 @@ discussion and decision records, not automatically implementation authorization.
 Use GitHub Milestones to group bounded, approved execution issues. Their
 descriptions state the deliverable, exit evidence, and link to the roadmap.
 Keep changing task status and detailed acceptance evidence with the owning
-issue or PR rather than maintaining duplicate checklists in living prose. Close a milestone only after its actual agreed outcome and
-limitations have been reviewed. Do not create an artificial date, empty
+issue or PR rather than maintaining duplicate checklists in living prose.
+Close a milestone only after its actual agreed outcome and limitations have
+been reviewed. Do not create an artificial date, empty
 milestone, speculative backlog, or permanent work ledger without a product need.
 
 Before opening a nontrivial implementation issue, identify its owner, bounded
