@@ -78,8 +78,9 @@ class DesktopQualificationTests(unittest.TestCase):
                 desktop.verify_graphical_receipt(log({**metadata, **changes}), image, [validate.MARKER])
         with self.assertRaisesRegex(ValueError, "Missing graphical launch witness"):
             desktop.verify_graphical_receipt(validate.MARKER, image, [validate.MARKER])
-        with self.assertRaisesRegex(ValueError, "engine or script error"):
-            desktop.verify_graphical_receipt("ERROR: shader error\n" + log(metadata), image, [validate.MARKER])
+        for prefix in ("ERROR: shader error", "SHADER ERROR: shader error"):
+            with self.subTest(prefix=prefix), self.assertRaisesRegex(ValueError, "engine or script error"):
+                desktop.verify_graphical_receipt(prefix + "\n" + log(metadata), image, [validate.MARKER])
         image.write_bytes(b"not a PNG")
         with self.assertRaisesRegex(ValueError, "PNG frame"):
             desktop.verify_graphical_receipt(log(metadata), image, [validate.MARKER])

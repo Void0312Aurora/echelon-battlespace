@@ -90,7 +90,8 @@ class ValidationTests(unittest.TestCase):
                 self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], "passed")
                 self.assertEqual(runner.call_count, 3 + len(markers))
             for i, marker in enumerate(markers):
-                for bad_output in (validate.MARKER, "ERROR: fixture broken\n" + marker):
+                for bad_output in (validate.MARKER, "ERROR: fixture broken\n" + marker,
+                                   "SHADER ERROR: fixture broken\n" + marker):
                     with self.subTest(slice=i, output=bad_output), patch.object(validate, "run", side_effect=prefix + markers[:i] + [bad_output]):
                         self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], "failed")
             (self.root / validate.REFERENCE_SLICES[-1][0]).unlink()

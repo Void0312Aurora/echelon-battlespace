@@ -35,7 +35,7 @@ jobs:
         if: inputs.graphics && runner.os == 'Linux'
         shell: bash
         run: |
-          if ! command -v xvfb-run >/dev/null; then
+          if ! command -v xvfb-run >/dev/null || ! command -v xauth >/dev/null; then
             sudo apt-get update
             sudo apt-get install -y xvfb xauth
           fi

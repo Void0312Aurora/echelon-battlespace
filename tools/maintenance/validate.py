@@ -175,7 +175,7 @@ def check_engine(root, executable=None, download=False, reference=False):
         base = [binary, "--headless", "--path", "game"]
         for flags in (["--editor", "--import", "--quit"], ["--quit-after", "3"]):
             output = run(base + flags, root)
-            if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
+            if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|SHADER ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
                 raise ValueError("Godot reported an engine or script error")
         if MARKER not in [line.strip() for line in output.splitlines()]:
             raise ValueError("Godot did not emit the foundation startup marker")
@@ -185,7 +185,7 @@ def check_engine(root, executable=None, download=False, reference=False):
                     if not (root / scene).is_file():
                         raise ValueError(f"Required reference fixture scene is absent: {scene}")
                     output = run(base + ["--quit-after", "3", "res://" + scene.removeprefix("game/")], root)
-                    if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
+                    if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|SHADER ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
                         raise ValueError(f"Godot reported a reference fixture error: {scene}")
                     if marker not in [line.strip() for line in output.splitlines()]:
                         raise ValueError(f"Reference fixture did not emit its own marker: {scene}")

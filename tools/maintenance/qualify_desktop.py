@@ -76,7 +76,7 @@ def install_templates(archive, digest, template_version, target, editor_director
 
 
 def no_engine_errors(output):
-    if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|ERROR|Parse Error):", validate.ANSI_CSI.sub("", output)):
+    if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|SHADER ERROR|ERROR|Parse Error):", validate.ANSI_CSI.sub("", output)):
         raise ValueError("Godot reported an engine or script error")
 
 
@@ -127,7 +127,8 @@ def capture_graphics(command, cwd, output, name, required_markers):
             print(logfile.read_text(encoding="utf-8", errors="replace"), flush=True)
     log = logfile.read_text(encoding="utf-8", errors="replace")
     metadata = verify_graphical_receipt(stdout + "\n" + log, image, required_markers)
-    receipt = {**metadata, "capture": image.name, "sha256": digest_file(image)}
+    receipt = {**metadata, "capture": image.name, "sha256": digest_file(image),
+               "log": logfile.name, "log_sha256": digest_file(logfile)}
     print(json.dumps(receipt, indent=2), flush=True)
     return receipt
 
