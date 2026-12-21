@@ -93,6 +93,30 @@ or a differently versioned template and call the target export successful.
 The presets are checked in; their target build/launch qualifications require
 actual receipts in the owning issue or pull request.
 
+## On-demand native qualification
+
+The [native qualification workflow](<../../.github/workflows/desktop-qualification.yml>)
+is dispatched explicitly for a reviewed revision, not on every pull request.
+Each native Windows/Linux runner independently obtains the exact official engine
+and standard template archive; the archive is large (about 1.35 GB at 4.8).
+With Python 3.12, the equivalent local command on each native host is:
+
+```text
+python -B -X utf8 tools/maintenance/qualify_desktop.py
+python -B -X utf8 tools/maintenance/qualify_desktop.py --templates PATH_TO_OFFICIAL_TPZ
+```
+
+The script uses isolated editor data, verifies archive digest and matching
+template version/members, imports the project, exports the native release
+preset, then runs the exported executable from its isolated directory with
+an explicit headless log and timeout. An existing template archive can avoid
+repeated large downloads; it must still pass digest verification. The workflow
+retains command output, target platform, version, archive and executable
+hashes, native startup marker and exit evidence in the job log. Generated
+binaries and the downloaded editor/templates are not uploaded. The native
+headless check does not observe a graphical window or certify rendering; record
+that separately using the desktop launch instructions above.
+
 ## Source and rights
 
 Project settings and the startup script are original project software under
