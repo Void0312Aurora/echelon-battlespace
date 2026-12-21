@@ -38,7 +38,7 @@ radial_segments = 24
 rings = 12
 
 [sub_resource type="Environment" id="Environment_room"]
-ambient_light_source = 3
+ambient_light_source = 2
 ambient_light_color = Color(0.88, 0.93, 1, 1)
 ambient_light_energy = 0.45
 

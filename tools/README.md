@@ -7,11 +7,15 @@ do not create a second runtime or a generic validation framework here. The
 
 - [Art](<art/README.md>): selected local experiment verification and isolated
   community-model replay preparation. These tasks need ignored local evidence.
+- [Development and validation guide](<../docs/guides/development-validation.md>): change-impact routing, local and PR checks, scope and asset/dependency handling.
+- [Validation entry point](<maintenance/validate.py>): run the affected maintained checks and report pending or inapplicable lanes.
 - [Markdown path check](<maintenance/check_links.py>): standard-library-only
   source-document path validation. Local art payload links and machine paths are
   reported separately, so a source-only clone does not need research images.
 
-Run from the repository root:
+Run the planned available validation from the repository root with
+`python -B -X utf8 tools/maintenance/validate.py`. The lower-level source-only
+commands remain independently available:
 
 ```powershell
 python -B -X utf8 tools/maintenance/check_links.py

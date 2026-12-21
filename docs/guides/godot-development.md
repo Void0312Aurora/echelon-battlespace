@@ -71,6 +71,7 @@ mkdir -p tmp/exports/linux tmp/exports/windows
 godot --headless --path game --export-release "Linux Desktop" "$PWD/tmp/exports/linux/battlespace.x86_64"
 godot --headless --path game --export-release "Windows Desktop" "$PWD/tmp/exports/windows/battlespace.exe"
 ./tmp/exports/linux/battlespace.x86_64 --headless --quit-after 3
+./tmp/exports/linux/battlespace.x86_64
 ```
 
 On Windows with the pinned console executable available as `$Godot`:
@@ -80,8 +81,12 @@ New-Item -Force -ItemType Directory tmp/exports/windows | Out-Null
 & $Godot --headless --path game --export-release 'Windows Desktop' (Join-Path (Get-Location) 'tmp/exports/windows/battlespace.exe')
 ```
 
-Launch the exported EXE on actual Windows and observe the neutral room/normal
-exit. A cross-export is not evidence of native Windows launch. Treat missing
+Launch the exported executable on each actual target. On Windows, run
+`tmp/exports/windows/battlespace.exe` from a desktop session; on Linux, use the
+second launch command above. Observe the neutral room and normal exit. Record
+headless export startup and graphical startup separately, including platform
+and display/renderer conditions. A cross-export is not evidence of native
+Windows launch. Treat missing
 export templates, incompatible graphics environments, or any failed export as
 an explicit qualification gap; do not substitute a PCK pack, the editor binary,
 or a differently versioned template and call the target export successful.

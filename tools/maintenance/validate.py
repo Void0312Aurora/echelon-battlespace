@@ -1,0 +1,233 @@
+"""Select and run the affected Battlespace source and headless engine checks."""
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+LANES = ("documents", "source", "engine", "visual_assets")
+ASSET_SUFFIXES = {".glb", ".gltf", ".blend", ".png", ".jpg", ".webp", ".svg",
+                  ".wav", ".ogg", ".tscn", ".tres", ".res", ".gdshader"}
+ENGINE_WORKFLOW = ".github/workflows/quality.yml"
+ENGINE_ROUTER = "tools/maintenance/validate.py"
+MARKER = "BATTLESPACE_FOUNDATION_READY"
+ANSI_CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+
+
+def changed_paths(base, root=ROOT):
+    """Compare the committed tree with its merge-base, including deletions and renames."""
+    result = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", base + "^{commit}"],
+        cwd=root, text=True,
+    )
+    common = subprocess.check_output(["git", "merge-base", result.strip(), "HEAD"],
+                                     cwd=root, text=True).strip()
+    raw = subprocess.check_output(
+        ["git", "diff", "--no-renames", "--name-only", "-z", common, "HEAD", "--"],
+        cwd=root,
+    )
+    return [os.fsdecode(path) for path in raw.split(b"\0") if path]
+
+
+def select(paths, root=ROOT):
+    """No paths means full validation; an empty list means no committed changes."""
+    full = paths is None
+    paths = paths or []
+    changed = [p for p in paths if not p.lower().endswith(".md")]
+    game = any(p.startswith("game/") for p in changed)
+    fixture = any(
+        p.startswith(("assets/", "fixtures/", "tests/fixtures/")) or
+        (p.startswith("game/") and
+         (p.startswith(("game/assets/", "game/fixtures/")) or
+          Path(p).suffix.lower() in ASSET_SUFFIXES))
+        for p in changed
+    )
+    routing = any(p in {ENGINE_ROUTER, ENGINE_WORKFLOW, "tests/test_validation.py"} or
+                  p.startswith(".github/") for p in changed)
+    # Source-link targets may disappear when any kind of path changes.
+    docs = full or bool(paths)
+    source = full or any(not p.startswith(("game/", "assets/", "fixtures/"))
+                         for p in changed)
+    engine = full or game or fixture or routing
+    project_exists = (root / "game/project.godot").is_file()
+    engine_status = ("required" if game or (engine and project_exists) else
+                     "pending" if engine else "not-applicable")
+    return {
+        "documents": ("required" if docs else "not-applicable",
+                      "Source Markdown path targets (including removed paths)."),
+        "source": ("required" if source else "not-applicable",
+                   "Bounded source-only unittest suite; no upstream or research inputs."),
+        "engine": (engine_status,
+                   "Pinned engine headless import and startup; export/graphical checks are separate."
+                   if engine_status == "required" else
+                   "Waiting for the engine project." if engine_status == "pending" else
+                   "No affected engine inputs."),
+        "visual_assets": ("pending" if full or fixture or routing else "not-applicable",
+                          "The reference fixture and visual acceptance checks are not yet defined."
+                          if full or fixture or routing else "No affected asset/fixture inputs."),
+    }
+
+
+def run(command, root=ROOT, timeout=180):
+    print("Running:", subprocess.list2cmdline([str(x) for x in command]), flush=True)
+    completed = subprocess.run(command, cwd=root, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                               errors="replace", timeout=timeout)
+    print(completed.stdout, end="" if completed.stdout.endswith("\n") else "\n", flush=True)
+    if completed.returncode:
+        raise ValueError(f"Command exited with {completed.returncode}")
+    return completed.stdout
+
+
+def engine_pin(root, target):
+    pin = json.loads((root / "game/toolchain.json").read_text(encoding="utf-8"))
+    release, version = pin["release"], pin["godot_version"]
+    if not isinstance(release, str) or not re.fullmatch(r"4\.\d+(?:\.\d+)?-stable", release):
+        raise ValueError("Invalid stable Godot 4 release pin")
+    if not isinstance(version, str) or not re.fullmatch(r"4\.\d+(?:\.\d+)?\.stable\.official\.[0-9a-f]{9,40}", version):
+        raise ValueError("Invalid official Godot version pin")
+    if not version.startswith(release.removesuffix("-stable") + ".stable.official."):
+        raise ValueError("Version and release disagree")
+    binary = pin["binaries"][target]
+    name, digest, executable = binary["asset"], binary["sha256"], binary["executable"]
+    stem = "Godot_v" + release
+    expected = {
+        "linux-x86_64": (stem + "_linux.x86_64.zip", {stem + "_linux.x86_64"}),
+        "windows-x86_64": (stem + "_win64.exe.zip",
+                           {stem + "_win64.exe", stem + "_win64_console.exe"}),
+    }[target]
+    if name != expected[0] or executable not in expected[1] or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("Invalid official binary pin")
+    return release, version, binary, expected[1]
+
+
+def install_engine(root, target, destination):
+    release, _, pin, allowed = engine_pin(root, target)
+    archive = destination / pin["asset"]
+    url = f"https://github.com/godotengine/godot-builds/releases/download/{release}/{pin['asset']}"
+    digest = hashlib.sha256()
+    with urllib.request.urlopen(url, timeout=120) as response, archive.open("wb") as output:
+        while chunk := response.read(1024 * 1024):
+            digest.update(chunk)
+            output.write(chunk)
+    if digest.hexdigest() != pin["sha256"]:
+        raise ValueError("Official engine download digest mismatch")
+    with zipfile.ZipFile(archive) as bundle:
+        names = bundle.namelist()
+        if not names or len(names) != len(set(names)) or set(names) != allowed:
+            raise ValueError("Engine archive members differ from the expected release files")
+        for name in names:
+            # Only the exact expected flat member names may be written; no zip path extraction.
+            with bundle.open(name) as source, (destination / name).open("wb") as output:
+                shutil.copyfileobj(source, output)
+    binary = destination / pin["executable"]
+    binary.chmod(0o755)
+    return str(binary)
+
+
+def host_target():
+    system = platform.system()
+    machine = platform.machine().lower()
+    if machine not in ("x86_64", "amd64") or system not in ("Linux", "Windows"):
+        raise ValueError("Headless CI is qualified only for Linux/Windows x86_64")
+    return system.lower() + "-x86_64"
+
+
+def check_engine(root, executable=None, download=False):
+    if not (root / "game/project.godot").is_file():
+        raise ValueError("Required engine project is absent")
+    target = host_target()
+    _, version, _, _ = engine_pin(root, target)
+    with tempfile.TemporaryDirectory(prefix="battlespace-godot-") as temp:
+        binary = install_engine(root, target, Path(temp)) if download else executable or shutil.which("godot")
+        if not binary:
+            raise ValueError("Install the pinned Godot or provide --godot / --download-godot")
+        output = run([binary, "--version"], root, timeout=30)
+        if version not in [line.strip() for line in output.splitlines()]:
+            raise ValueError(f"Godot version output does not match {version}")
+        base = [binary, "--headless", "--path", "game"]
+        for flags in (["--editor", "--import", "--quit"], ["--quit-after", "3"]):
+            output = run(base + flags, root)
+            if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
+                raise ValueError("Godot reported an engine or script error")
+        if MARKER not in [line.strip() for line in output.splitlines()]:
+            raise ValueError("Godot did not emit the foundation startup marker")
+
+
+def execute(plan, scope, root, executable=None, download=False):
+    outcome = {}
+    for lane in LANES:
+        status, detail = plan[lane]
+        if status == "required" and scope not in ("all", "engine" if lane == "engine" else "source"):
+            status = "pending"
+            detail += (" Requires the separate engine job; not executed here." if lane == "engine"
+                       else " Outside this invocation.")
+        elif status == "required":
+            try:
+                if lane == "documents":
+                    run([sys.executable, "-B", "-X", "utf8", "tools/maintenance/check_links.py"], root)
+                elif lane == "source":
+                    run([sys.executable, "-B", "-X", "utf8", "-m", "unittest",
+                         "discover", "-s", "tests", "-v"], root)
+                    if importlib.util.find_spec("PIL") is None:
+                        detail += " Optional PNG integration has no Pillow (reported skip)."
+                elif lane == "engine":
+                    check_engine(root, executable, download)
+                status = "passed"
+            except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired, zipfile.BadZipFile) as error:
+                status = "failed"
+                detail += " See command output for the failure."
+                print(f"{lane}: {error}", file=sys.stderr, flush=True)
+        outcome[lane] = {"status": status, "detail": detail}
+    return outcome
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", help="Committed comparison base; omit to validate the full tree")
+    parser.add_argument("--scope", choices=("all", "source", "engine"), default="all")
+    parser.add_argument("--plan-only", action="store_true", help="Print routing without executing")
+    parser.add_argument("--godot", help="Explicit locally installed executable")
+    parser.add_argument("--download-godot", action="store_true",
+                        help="Acquire exact verified official engine for this host; no export templates")
+    parser.add_argument("--github-output", type=Path)
+    parser.add_argument("--summary", type=Path)
+    args = parser.parse_args()
+    if args.godot and args.download_godot:
+        parser.error("--godot and --download-godot are mutually exclusive")
+    try:
+        paths = changed_paths(args.base) if args.base else None
+        plan = select(paths)
+        outcome = ({lane: {"status": status, "detail": detail}
+                    for lane, (status, detail) in plan.items()} if args.plan_only
+                   else execute(plan, args.scope, ROOT, args.godot, args.download_godot))
+        print(json.dumps({"comparison": "full" if paths is None else "committed merge-base diff",
+                          "changed_paths": None if paths is None else len(paths),
+                          "lanes": outcome}, indent=2))
+        if args.github_output:
+            with args.github_output.open("a", encoding="utf-8") as output:
+                output.write("engine=" + ("true" if plan["engine"][0] == "required" else "false") + "\n")
+        if args.summary:
+            with args.summary.open("a", encoding="utf-8") as summary:
+                summary.write("### Validation scope\n\n| Lane | Status | Coverage |\n|---|---|---|\n")
+                for lane, row in outcome.items():
+                    summary.write(f"| {lane} | {row['status']} | {row['detail']} |\n")
+                summary.write("\nPending and not-applicable lanes are not passed checks.\n")
+        return 1 if any(row["status"] == "failed" for row in outcome.values()) else 0
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"Validation failed: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
