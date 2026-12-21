@@ -4,8 +4,9 @@ This is routing, not a second policy source.
 
 - [Contribution and documentation rules](<CONTRIBUTING.md>)
 - [Documentation map and authority](<docs/README.md>)
-- [Exploratory architecture](<docs/architecture/overview.md>)
+- [Proposed architecture baseline](<docs/architecture/overview.md>)
 - [Development roadmap and milestone guidance](<docs/reference/roadmap.md>)
+- [External dependency evidence and limitations](<docs/reference/external-dependencies.md>)
 - [Art procedures and research](<docs/art/README.md>)
 - [Maintained tools and validation](<tools/README.md>)
 

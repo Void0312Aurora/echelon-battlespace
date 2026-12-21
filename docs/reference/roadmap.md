@@ -43,8 +43,9 @@ integration outcome from the Battlespace roadmap.
 - Engine and third-party asset dependencies require supported versions,
   compatibility evidence and appropriate rights.
 
-Record material dependencies, their owners, evidence, availability and the
-affected milestone. External implementation work needs separate owner
+The [external dependency reference](<external-dependencies.md>) records
+material dependencies, their owners, evidence, availability and affected
+milestones. External implementation work needs separate owner
 approval; this roadmap is not authorization to change another repository.
 An unresolved mandatory dependency remains visible as a blocker or an
 explicitly reviewed scope decision. A local test double or standalone visual

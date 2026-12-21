@@ -1,13 +1,15 @@
 # Documentation
 
 Use this map to find a document's purpose and authority. The repository currently
-contains exploratory architecture, local art tools, and bounded art research;
+contains a proposed M0 architecture baseline, local art tools, and bounded art research;
 it has no playable client, stable SDK, or accepted production asset contract.
 
 ## Start here
 
-- [Architecture overview](<architecture/overview.md>) — proposed client/simulation
-  boundary and open design questions, not implemented APIs.
+- [Architecture overview](<architecture/overview.md>) — proposed M0 baseline,
+  logical responsibilities and decision boundaries, not implemented APIs.
+- [External dependency reference](<reference/external-dependencies.md>) — revision-bound
+  support evidence, compatibility limitations and affected phases.
 - [Development roadmap](<reference/roadmap.md>) — proposed phase outcomes and
   long-lived workstreams, not delivery commitments.
 - [Art procedures and research](<art/README.md>) — specialized procedure owners and
@@ -21,9 +23,9 @@ Types come first and topics second. The current maintained surface is small:
 
 | Purpose | Owner |
 |---|---|
-| Architecture | [Exploratory system overview](<architecture/overview.md>) |
+| Architecture | [Architecture baseline](<architecture/overview.md>) |
 | Repository maintenance rules | [Contributing](<../CONTRIBUTING.md>) |
-| Reference / planning status | [Development roadmap](<reference/roadmap.md>) |
+| Reference / planning status | [Development roadmap](<reference/roadmap.md>), [external dependencies](<reference/external-dependencies.md>) |
 
 Add specifications, decisions, reference, guides, tutorials, or explanations only
 for an independent need. Do not create empty trees or relocate a specialized

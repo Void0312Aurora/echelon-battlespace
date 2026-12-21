@@ -3,7 +3,7 @@
 > A customizable, world-driven simulation game built around hierarchical human and AI interaction.
 
 **Repository:** `echelon-battlespace`  
-**Project status:** Early concept / architecture exploration  
+**Project status:** M0 architecture and foundation (baseline under review)\
 **Current engine preference:** Godot 4 (not yet frozen as an implementation decision)  
 **Simulation backend:** [Echelon-Forge](https://github.com/Void0312Aurora/Echelon-Forge)
 
@@ -41,7 +41,7 @@ A separate World Compiler / world-generation project is being considered, but it
 ## Initial design principles
 
 1. **Simulation truth is separate from presentation.**
-2. **Human input is a Policy implementation, not a direct write into world state.**
+2. **Human input must respect the supported authority boundary; the concrete Policy-facing integration remains subject to contract review.**
 3. **Control scope is independent of camera perspective and representation.**
 4. **Visual representation is replaceable and may be 2D, 2.5D, impostor-based, or 3D.**
 5. **Custom content is composed through explicit contracts, not filename conventions or load-order accidents.**
@@ -50,7 +50,7 @@ A separate World Compiler / world-generation project is being considered, but it
 
 ## Early prototype direction
 
-The first useful prototype should prove the integration and interaction model rather than content volume:
+After the M0 foundation work, the candidate prototype phases should establish the integration and interaction model rather than content volume:
 
 - load and visualize a small E-F-driven world;
 - inspect and select semantic entities;
@@ -59,7 +59,7 @@ The first useful prototype should prove the integration and interaction model ra
 - use a low-cost representation such as sprites or impostors where appropriate;
 - demonstrate that a visual asset can be replaced without changing simulation truth.
 
-The exact engine integration mode, first scenario, visual style, and implementation milestones remain open for the RFC discussion.
+The candidate milestones are tracked in the Roadmap. The exact engine integration mode, first scenario and visual style remain open; external support and limitations are tracked separately. Early verification uses bounded synthetic, non-combat fixtures.
 
 ## Repository status
 
@@ -69,6 +69,8 @@ See:
 
 - [Documentation map and authority](<docs/README.md>)
 - [Development roadmap](<docs/reference/roadmap.md>)
+- [Architecture baseline](<docs/architecture/overview.md>)
+- [External dependency reference](<docs/reference/external-dependencies.md>)
 - [Contribution and maintenance rules](<CONTRIBUTING.md>)
 - [Local results and retained evidence](<artifacts/README.md>)
 - [Architecture RFC](https://github.com/Void0312Aurora/echelon-battlespace/issues/1)
