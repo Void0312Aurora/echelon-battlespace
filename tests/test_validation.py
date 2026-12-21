@@ -39,14 +39,16 @@ class ValidationTests(unittest.TestCase):
         self.project()
         self.assertEqual(self.states([".github/workflows/quality.yml"])["engine"], "required")
 
-    def test_engine_build_and_visual_fixtures_route_separately(self):
+    def test_engine_and_fixture_route_when_shared_project_inputs_change(self):
         self.project()
         self.assertEqual(self.states(["game/project.godot", "game/export_presets.cfg"]),
                          {"documents": "required", "source": "not-applicable",
-                          "engine": "required", "visual_assets": "not-applicable"})
+                          "engine": "required", "visual_assets": "required"})
         fixture = self.states(["game/fixtures/room/surface.png"])
         self.assertEqual(fixture["engine"], "required")
-        self.assertEqual(fixture["visual_assets"], "pending")
+        self.assertEqual(fixture["visual_assets"], "required")
+        self.assertEqual(self.states(["game/scenes/foundation_room.gd"])["visual_assets"], "required")
+        self.assertEqual(self.states(["game/toolchain.json"])["visual_assets"], "required")
 
     def test_deleted_engine_project_does_not_silently_skip(self):
         result = self.states(["game/project.godot"])
@@ -55,9 +57,43 @@ class ValidationTests(unittest.TestCase):
                                    "engine", self.root)
         self.assertEqual(outcome["engine"]["status"], "failed")
 
+    def test_reference_fixture_routes_and_fails_closed(self):
+        self.project()
+        fixture = self.root / validate.REFERENCE_SCENE
+        fixture.parent.mkdir(parents=True)
+        fixture.write_text("", encoding="utf-8")
+        paths = [validate.REFERENCE_SCENE]
+        plan = validate.select(paths, self.root)
+        self.assertEqual(plan["visual_assets"][0], "required")
+        with patch.object(validate, "check_engine", return_value=("passed", "fixture marker")):
+            outcome = validate.execute(plan, "engine", self.root)
+        self.assertEqual(outcome["visual_assets"]["status"], "passed")
+        with patch.object(validate, "run", return_value="links OK"):
+            self.assertEqual(validate.execute(plan, "source", self.root)["visual_assets"]["status"], "pending")
+        with patch.object(validate, "check_engine", return_value=("failed", "fixture error")):
+            self.assertEqual(validate.execute(plan, "engine", self.root)["visual_assets"]["status"], "failed")
+        fixture.unlink()
+        self.assertEqual(validate.select(paths, self.root)["visual_assets"][0], "required")
+        self.assertEqual(validate.select(None, self.root)["visual_assets"][0], "required")
+
+    def test_reference_fixture_requires_its_own_marker(self):
+        self.project()
+        fixture = self.root / validate.REFERENCE_SCENE
+        fixture.parent.mkdir(parents=True)
+        fixture.write_text("", encoding="utf-8")
+        pin = ("4.8-stable", "4.8.stable.official.6b1d9928d", {}, set())
+        with patch.object(validate, "engine_pin", return_value=pin), patch.object(validate, "host_target", return_value="linux-x86_64"):
+            for output, expected in [(validate.REFERENCE_MARKER, "passed"),
+                                     (validate.MARKER, "failed"),
+                                     ("ERROR: fixture broken\n" + validate.REFERENCE_MARKER, "failed")]:
+                with self.subTest(output=output), patch.object(validate, "run", side_effect=[pin[1], "import OK", validate.MARKER, output]):
+                    self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], expected)
+
     def test_full_check_and_no_changes_are_distinct(self):
         self.assertEqual(self.states(None)["source"], "required")
-        self.assertEqual(self.states(None)["engine"], "pending")
+        self.assertEqual(self.states(None)["engine"], "required")
+        self.assertEqual(self.states(None)["visual_assets"], "required")
+        self.assertEqual(validate.execute(validate.select(None, self.root), "engine", self.root)["engine"]["status"], "failed")
         self.assertTrue(all(state == "not-applicable" for state in self.states([]).values()))
 
     def test_change_routing_uses_merge_base_and_detects_rename(self):

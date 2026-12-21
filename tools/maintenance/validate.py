@@ -21,6 +21,8 @@ ASSET_SUFFIXES = {".glb", ".gltf", ".blend", ".png", ".jpg", ".webp", ".svg",
 ENGINE_WORKFLOW = ".github/workflows/quality.yml"
 ENGINE_ROUTER = "tools/maintenance/validate.py"
 MARKER = "BATTLESPACE_FOUNDATION_READY"
+REFERENCE_SCENE = "game/fixtures/reference_room/import_slice.tscn"
+REFERENCE_MARKER = "BATTLESPACE_REFERENCE_IMPORT_READY"
 ANSI_CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
@@ -60,7 +62,13 @@ def select(paths, root=ROOT):
                          for p in changed)
     engine = full or game or fixture or routing
     project_exists = (root / "game/project.godot").is_file()
-    engine_status = ("required" if game or (engine and project_exists) else
+    visual_affected = full or game or fixture or routing
+    # Removing a known fixture is not equivalent to a not-yet-created fixture.
+    reference_affected = any(p.startswith("game/fixtures/reference_room/") for p in changed)
+    reference_exists = (root / REFERENCE_SCENE).is_file()
+    visual_status = ("required" if visual_affected and (full or project_exists or game or reference_exists or reference_affected)
+                     else "pending" if visual_affected else "not-applicable")
+    engine_status = ("required" if full or game or (engine and (project_exists or reference_exists or reference_affected)) else
                      "pending" if engine else "not-applicable")
     return {
         "documents": ("required" if docs else "not-applicable",
@@ -72,9 +80,11 @@ def select(paths, root=ROOT):
                    if engine_status == "required" else
                    "Waiting for the engine project." if engine_status == "pending" else
                    "No affected engine inputs."),
-        "visual_assets": ("pending" if full or fixture or routing else "not-applicable",
-                          "The reference fixture and visual acceptance checks are not yet defined."
-                          if full or fixture or routing else "No affected asset/fixture inputs."),
+        "visual_assets": (visual_status,
+                          "Reference-room model/material import and load smoke only; not graphics acceptance."
+                          if visual_status == "required" else
+                          "The reference fixture is not yet defined." if visual_status == "pending"
+                          else "No affected asset/fixture inputs."),
     }
 
 
@@ -143,7 +153,7 @@ def host_target():
     return system.lower() + "-x86_64"
 
 
-def check_engine(root, executable=None, download=False):
+def check_engine(root, executable=None, download=False, reference=False):
     if not (root / "game/project.godot").is_file():
         raise ValueError("Required engine project is absent")
     target = host_target()
@@ -162,12 +172,36 @@ def check_engine(root, executable=None, download=False):
                 raise ValueError("Godot reported an engine or script error")
         if MARKER not in [line.strip() for line in output.splitlines()]:
             raise ValueError("Godot did not emit the foundation startup marker")
+        if reference:
+            try:
+                if not (root / REFERENCE_SCENE).is_file():
+                    raise ValueError("Required reference fixture scene is absent")
+                output = run(base + ["--quit-after", "3", "res://" + REFERENCE_SCENE.removeprefix("game/")], root)
+                if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
+                    raise ValueError("Godot reported a reference fixture error")
+                if REFERENCE_MARKER not in [line.strip() for line in output.splitlines()]:
+                    raise ValueError("Reference fixture did not emit its own import marker")
+                return "passed", "Actual reference import/load marker and no engine/script errors."
+            except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+                print(f"visual_assets: {error}", file=sys.stderr, flush=True)
+                return "failed", "Reference import/load failed; see command output."
+    return None
 
 
 def execute(plan, scope, root, executable=None, download=False):
     outcome = {}
+    fixture_result = None
     for lane in LANES:
         status, detail = plan[lane]
+        if lane == "visual_assets" and status == "required":
+            if scope in ("all", "engine") and fixture_result is not None:
+                status, evidence = fixture_result
+                detail += " " + evidence
+            else:
+                status = "pending"
+                detail += " Requires the successful engine invocation; not executed here."
+            outcome[lane] = {"status": status, "detail": detail}
+            continue
         if status == "required" and scope not in ("all", "engine" if lane == "engine" else "source"):
             status = "pending"
             detail += (" Requires the separate engine job; not executed here." if lane == "engine"
@@ -182,7 +216,8 @@ def execute(plan, scope, root, executable=None, download=False):
                     if importlib.util.find_spec("PIL") is None:
                         detail += " Optional PNG integration has no Pillow (reported skip)."
                 elif lane == "engine":
-                    check_engine(root, executable, download)
+                    fixture_result = check_engine(root, executable, download,
+                                                  reference=plan["visual_assets"][0] == "required")
                 status = "passed"
             except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired, zipfile.BadZipFile) as error:
                 status = "failed"
