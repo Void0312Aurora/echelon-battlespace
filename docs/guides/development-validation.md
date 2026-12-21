@@ -27,7 +27,7 @@ pass, failure, pending or not applicable.
 | Documents | Any changed path (a removed reference target can break links); maintained Markdown path check. |
 | Source | Non-document changes outside engine or production asset trees; maintained bounded source-only unit tests, including routing contracts. No historical local research or upstream suites. |
 | Engine | Game project/configuration, relevant assets/fixtures or CI/router changes; actual pinned Godot headless import and foundation startup, once the project exists. |
-| Visual assets | Asset/fixture and validation workflow changes flag the pending reference-scene verification. This does not claim visual or performance acceptance. |
+| Visual assets | Game project, asset/fixture and validation workflow changes run the reference-room import/load smoke with the same pinned engine; a missing canonical fixture in the established project fails the check; no graphical or performance acceptance. |
 
 The initial source suite uses stdlib fixtures. Optional PNG integration tests
 report a skip when Pillow is not installed; that invocation does not qualify
@@ -62,7 +62,7 @@ failure; unrelated upstream suites are out of scope.
 Use the local command with the same comparison base to investigate source
 failures. For engine failures compare the pinned version, import output,
 startup output and platform. Missing required prerequisites are failures;
-pending reference-scene checks are not acceptance evidence.
+pending reference-scene checks are not acceptance evidence. The current [reference import slice](<../../game/fixtures/reference_room/README.md>) checks actual mesh/material loading and its own startup marker; future graphical and performance checks remain separate.
 
 ## Asset and dependency handling
 
