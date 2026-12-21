@@ -30,3 +30,28 @@ slices independently runnable as they are implemented.
 Known limit: the initial lamp only contains ordinary static glTF materials.
 Stylized shader/texture, simple animation, camera/UI and performance slices
 remain subsequent M0-D work.
+
+## Optional shared-resource preflight
+
+From the repository root, with a trusted local Echelon-Forge checkout containing
+the `ef.presentation-resource.v1` verifier:
+
+```sh
+python tools/art/verify_reference_room_resource.py --ef-root PATH/TO/ECHELON-FORGE
+```
+
+This selects only [the lamp descriptor](<lamp.presentation-resource.json>) and
+the existing lamp GLB. The tool invokes the EF verification module with the
+current Python interpreter in the selected checkout. It independently specifies
+the expected declaration key, owner, media type and format version. EF owns
+descriptor validation and exact raw-byte verification; the wrapper passes
+through its JSON receipt or failure diagnostics and exit status. No dependency
+is installed, asset fetched, descriptor path discovered, or GLB imported.
+
+This is an opt-in, static metadata/content check, not a new default M0 validation
+step. The original Godot import/load acceptance above remains separate. A
+successful receipt does not establish renderer compatibility, visual quality,
+source availability, licensing clearance or general platform integration.
+The descriptor's source reference and license are metadata, not a URL to fetch
+or an independent rights determination. Changes to the model require an
+explicitly reviewed descriptor revision; there is no automatic replacement.
