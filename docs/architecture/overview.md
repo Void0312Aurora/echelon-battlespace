@@ -1,9 +1,8 @@
 # Architecture Overview
 
-**Status:** M0 architecture baseline, proposed for maintainer review. The
-product direction is established in the project documents; technical choices
-remain subject to their decision records. This is not an implemented API or
-approved implementation specification.
+**Status:** M0 architecture baseline accepted by maintainer; specific technical
+choices remain subject to their decision records and qualification. This is
+not an implemented API or approved implementation specification.
 
 Echelon: Battlespace is a highly customizable game product and presentation
 of the Echelon-Forge (E-F) platform. A separate repository is a maintenance
@@ -25,18 +24,19 @@ playable client, accepted production asset contract or qualified game integratio
 | Topic | Status at this baseline |
 | --- | --- |
 | E-F platform consumer and separate repository boundary | Maintainer-confirmed product placement; the RFC, roadmap and M0 work items record its scope. |
-| External simulation authority, replaceable presentation, and explicit extension boundaries | Existing design principles in the RFC and roadmap; retained as baseline proposals. |
-| Logical responsibilities below | Proposed baseline for maintainer review, not a code or deployment layout. |
-| Godot 4; stock engine before an engine fork | Preferred candidate and engineering preference, not a version or implementation commitment. |
+| External simulation authority, replaceable presentation, and explicit extension boundaries | Existing design principles in the RFC and roadmap; accepted as architectural principles, not implemented contracts. |
+| Logical responsibilities below | Accepted logical architecture baseline, not a code or deployment layout. |
+| Godot 4; stock engine before an engine fork | Accepted engineering direction; exact version and suitability require qualification. See the [product engineering decision](<../decisions/product-engineering-baseline.md>). |
 | E-F and EF Kernel platform foundation | Required architectural dependency, inherited through E-F; direct use of matching generic facilities is a priority candidate, not a decision to link every module. |
 | World, UAA and Agency upstream architecture | Maintainer-agreed semantic directions in E-F; scoped qualification and unresolved product support are tracked in the [platform assessment](<../reference/external-dependencies.md#upstream-rfc-maturity-and-joined-design-investigation>). |
 | Specific supported contracts, version/distribution form, hosting mode, lifecycle and package interoperability | Unresolved; assess existing platform mechanisms and owner evidence before selecting them. |
 | Additional close-up views, larger-scale multiplayer, production content volume | Optional or deferred according to the roadmap, not conditions for the first prototype. |
 
-The project RFC remains open and the Roadmap is a draft. No separate accepted
-Battlespace technical ADR was identified in the inspected baseline. Existing
-product intent is not approval of an implementation contract. Accepted decisions
-in E-F remain authoritative within E-F, but do not establish Battlespace
+The project RFC remains open; later Roadmap phases remain candidates. The
+[accepted product engineering directions](<../decisions/product-engineering-baseline.md>)
+record durable technology and governance choices. The reviewed baseline and
+accepted decisions do not approve a specific unqualified implementation
+contract. Accepted decisions in E-F remain authoritative within E-F, but do not establish Battlespace
 integration or compatibility. Record independently necessary durable decisions
 only after maintainer approval.
 
@@ -244,14 +244,12 @@ Packages need explicit identity, versions, dependencies, conflicts, and load/ove
 
 ## 8. Engine strategy
 
-Godot 4 is the current preferred candidate because of its open-source license, C++ extension support, and accessible editor/tooling. This is not yet a frozen decision.
-
-Initial preference:
-
-- use stock Godot APIs where possible;
-- use GDExtension for native integration and specialized functionality;
-- keep the E-F bridge independent from Godot-specific presentation code;
-- avoid a long-lived engine fork until profiling or a concrete feature demonstrates that supported extension points are insufficient.
+Godot 4 is the accepted engine direction. The
+[product engineering baseline](<../decisions/product-engineering-baseline.md>)
+owns stock-engine-first, language, desktop and qualification decisions.
+Exact engine/tool versions and renderer remain to be qualified. Native
+extensions are not mandatory; use them for demonstrated, supported needs.
+No concrete external integration mechanism is selected here.
 
 ## 9. World creation and external tools
 
@@ -275,8 +273,8 @@ The need for a separate World Compiler is under upstream design investigation; d
 - Which capabilities genuinely require engine source changes?
 
 The platform assessment records consumption requirements, available
-extension directions, unresolved owner decisions and affected milestones. Resolve engine and initial supported
-development targets during foundation work; resolve visual compatibility and
+extension directions, unresolved owner decisions and affected milestones.
+Qualify the selected engine and initial desktop targets during foundation work; resolve visual compatibility and
 creator contracts against bounded, rights-cleared examples rather than a
 speculative all-purpose SDK. M0 verification uses small synthetic, non-combat
 fixtures and records what is and is not integrated.
