@@ -33,10 +33,11 @@ integration outcome from the Battlespace roadmap.
 - E-F owns authoritative simulation semantics and execution. The game
   consumes documented, owner-supported capabilities; it does not create a
   competing simulation authority.
-- The proposed [Unified Asset Architecture (UAA)](https://github.com/Void0312Aurora/Echelon-Forge/issues/564)
-  is a shared resource governance direction, not an already available asset
-  SDK. Battlespace owns its visual asset interpretation, presentation
-  bindings and creator experience.
+- Shared resource governance, including UAA compatibility, retains its
+  respective owner; its availability and reuse evidence are maintained in
+  the [dependency reference](<external-dependencies.md#assets-and-content>).
+  Battlespace owns visual asset interpretation, presentation bindings and
+  creator experience.
 - World Compiler responsibilities and availability remain subject to their
   own design decisions. Do not assume a particular world generator is
   available or required for an early, bounded prototype.
@@ -44,9 +45,9 @@ integration outcome from the Battlespace roadmap.
   compatibility evidence and appropriate rights.
 
 The [external dependency reference](<external-dependencies.md>) records
-material dependencies, their owners, evidence, availability and affected
-milestones. External implementation work needs separate owner
-approval; this roadmap is not authorization to change another repository.
+material dependencies by required responsibility, including ownership, reuse
+rationale, evidence, availability and affected milestones. External
+implementation work needs separate owner approval; this roadmap is not authorization to change another repository.
 An unresolved mandatory dependency remains visible as a blocker or an
 explicitly reviewed scope decision. A local test double or standalone visual
 demo can validate a client increment, but does not establish integration or

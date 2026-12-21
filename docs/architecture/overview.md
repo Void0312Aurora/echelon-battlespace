@@ -23,16 +23,19 @@ playable client, accepted production asset contract or qualified game integratio
 
 | Topic | Status at this baseline |
 | --- | --- |
-| Product direction and independent project boundary | Established project direction; see the RFC and roadmap. |
-| External simulation authority, replaceable presentation, and explicit extension boundaries | Existing architectural principles; preserve them in subsequent proposals. |
+| Product direction and independent project boundary | Existing product intent; the RFC and roadmap record its scope. |
+| External simulation authority, replaceable presentation, and explicit extension boundaries | Existing design principles in the RFC and roadmap; retained as baseline proposals. |
 | Logical responsibilities below | Proposed baseline for maintainer review, not a code or deployment layout. |
 | Godot 4; stock engine before an engine fork | Preferred candidate and engineering preference, not a version or implementation commitment. |
 | Specific external contracts, hosting mode, lifecycle and package interoperability | Unresolved; require owner evidence and later review. |
 | Additional close-up views, larger-scale multiplayer, production content volume | Optional or deferred according to the roadmap, not conditions for the first prototype. |
 
-Accepted decisions in E-F remain authoritative within E-F, but do not by
-themselves establish Battlespace integration or compatibility. New durable
-decisions are recorded only after maintainer approval.
+The project RFC remains open and the Roadmap is a draft. No separate accepted
+Battlespace technical ADR was identified in the inspected baseline. Existing
+product intent is not approval of an implementation contract. Accepted decisions
+in E-F remain authoritative within E-F, but do not establish Battlespace
+integration or compatibility. Record independently necessary durable decisions
+only after maintainer approval.
 
 ## 1. System boundary
 
@@ -52,16 +55,21 @@ services, repositories, or parallel implementation commitments.
 
 | Responsibility | Battlespace ownership | High-level dependency / boundary |
 | --- | --- | --- |
-| Application, foundation and integration | Application organization, configuration, launch, dependency compatibility, lifecycle experience and validation. | External runtime and supported data-source contracts remain owned by E-F; engine/runtime choices remain open. |
-| World and presentation | Visual scene organization, camera, representations, animation, rendering, audio and visual performance. | Display consumes the agreed, supported source; visual state is not authoritative world state. Engine capabilities and visual assets are dependencies. |
+| Application, foundation and integration | Application organization, technical/build/launch configuration, application lifecycle, dependency compatibility and engineering verification. | External runtime, source and service-lifecycle support retain their external owners. Product preferences are not technical configuration. |
+| World and presentation | Visual scene organization, camera behavior, representations, animation, rendering, audio and visual performance. | Display consumes the agreed, supported source; visual state is not authoritative world state. Asset compatibility is owned by Assets and content; player-facing view settings are owned by Player experience. |
 | Player experience | UI, selection, accessibility, input and view profiles, player-facing interaction experience. | The backend's documented information and interaction boundaries retain their own authority. No specific external player-facing interface is established by this baseline. |
-| Assets and content | Visual resource interpretation, import, validation, appearance profiles, package discovery and creator-facing compatibility diagnostics. | External semantic content and shared resource governance remain with their respective owners; UAA is a direction, not a released contract. |
-| Game product | Product configuration, menus, onboarding, scenarios and sessions at the player-facing level, preferences, supported save/playback experience and distribution. | Availability and semantics of externally owned data, session and persistence facilities must be established separately. |
-| Creator tooling | Asset/scene previews, authoring experience, visual validation, import diagnostics and community creation workflows. | Engine tools, supported content contracts and third-party rights constrain usable inputs and outputs. |
+| Assets and content | Visual resource interpretation, import and validation, appearance profiles, product-side package authoring rules, metadata, discovery, dependency/conflict checks, packaging and content compatibility diagnostics. | Shared semantic content and resource governance retain their external owners. Creator tools consume these package and validation rules instead of establishing a second owner. |
+| Game product | Product/session experience, menus, onboarding, local preferences, supported save/playback experience, release and distribution. | Application owns technical launch/build configuration; external session and persistence semantics retain their respective owners. Release qualification consumes engineering and content evidence. |
+| Creator tooling | Editor workflows, asset/scene previews, content creation and presentation of import/validation diagnostics. | Reuse the validation and package rules owned by Assets and content. Engine tools, supported content contracts and rights constrain usable inputs and outputs. |
 
 Application responsibilities coordinate the product experience; presentation
 and UI use the agreed external source rather than establish a separate world.
-Creator tooling and assets share the product's visual compatibility rules.
+Assets and content is the owner of product-side visual compatibility and
+package rules. Creator tooling and the game UI present the resulting diagnostics,
+rather than performing independent admission decisions. Application owns
+technical setup and build/launch configuration; Game product owns preferences,
+menus and session experience. Player experience owns configurable view and input
+profiles, and World and presentation owns rendering behavior.
 The surface used by creators must not gain authority simply because an asset
 or extension is imported. No engine-specific representation may become the
 owner of shared object identity or semantics.
@@ -70,10 +78,13 @@ owner of shared object identity or semantics.
 
 Battlespace owns its product integration and qualification, not the independent
 implementation responsibilities of E-F, Godot, future world-authoring tools
-or other dependencies. The dependency reference distinguishes maintained
-upstream capabilities, accepted decisions, proposals and unverified
-compatibility. Review missing mandatory dependencies explicitly: retain them
-as affected-phase blockers or obtain a maintainer-reviewed scope decision.
+or other dependencies. The dependency reference starts with the required
+responsibility and distinguishes owner boundaries, supported consumption,
+shared contracts, design borrowing, independent implementation and unresolved
+dependencies. Similar behavior is not evidence of shared semantics or a
+supported reusable contract. Review missing mandatory dependencies explicitly:
+retain them as affected-phase blockers or obtain a maintainer-reviewed scope
+decision.
 A standalone rendering or UI experiment is not an integrated product pass.
 
 E-F is undergoing its own architectural changes. The accepted upstream
@@ -162,11 +173,11 @@ A first-person view is optional, not a foundational requirement. Individual-unit
 The project should distinguish semantic content from visual assets.
 
 Preserve the distinction between shared resource governance and visual
-interpretation. E-F's [UAA RFC](https://github.com/Void0312Aurora/Echelon-Forge/issues/564)
-records the proposed resource-governance direction. It is not a frozen asset
-schema or a supported SDK. Do not introduce a competing semantic asset owner or
-freeze a shared package format on that assumption. The game owns its visual
-compatibility and presentation tooling.
+interpretation, including compatibility with the shared UAA direction.
+The [dependency reference](<../reference/external-dependencies.md#assets-and-content>)
+owns UAA maturity and reuse evidence. Do not introduce a competing semantic
+asset owner or assume an unreviewed shared package contract. The game owns its
+visual compatibility and presentation tooling.
 
 A visual asset contract may eventually describe:
 
