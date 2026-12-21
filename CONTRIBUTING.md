@@ -88,8 +88,7 @@ the current readback or replay entry instead.
 Before publishing, review the actual staged files for size, credentials, local
 paths, copied upstream material, attribution, and redistribution rights. Do not
 publish bulky generated output, third-party source/models, or material with
-unresolved rights merely because it exists locally. This project has not selected
-a license; Echelon-Forge's or an engine's license is not inherited here.
+unresolved rights merely because it exists locally. Apply the [accepted licensing and asset scope](<docs/decisions/product-engineering-baseline.md#licensing-and-asset-scope>). Project-owned grants do not override third-party terms; preserve applicable licenses and notices and do not assume rights for research material. Document actual external dependencies and redistribution obligations before publication.
 
 ## Tool design and maintenance
 

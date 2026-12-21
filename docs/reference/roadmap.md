@@ -1,7 +1,7 @@
 # Development Roadmap
 
-**Status:** Draft for maintainer review. Milestone names, scope, and ordering
-below are proposals, not release dates or implementation commitments.
+**Status:** M0 foundation direction accepted; later milestone scope and
+ordering remain proposals, not release dates or implementation commitments.
 
 This roadmap covers the complete product direction of Echelon: Battlespace,
 a highly customizable game product and presentation of the Echelon-Forge
@@ -72,8 +72,8 @@ owns current upstream decision and qualification status.
 
 ## Milestones
 
-The first phase should have a concrete, reviewable scope before implementation
-issues are opened. Later milestones remain candidates until the preceding
+Implementation issues require concrete, reviewable scope and completion
+criteria. Later milestones remain candidates until the preceding
 work establishes the necessary evidence. A milestone may include work across
 multiple workstreams. Demonstrations and early verification should use small,
 synthetic, non-combat fixtures so that evidence is proportionate to the
@@ -87,19 +87,22 @@ architecture question.
   consumption requirements and matching existing facilities, supported
   extension candidates, capability/support gaps and ordinary engine/tool
   dependencies without selecting unsupported implementation contracts.
-- Decide the initial engine and development workflow using a bounded
-  technical experiment, documenting what the experiment does and does not
-  establish about project integration.
-- Establish a supported project setup and a minimal engine-side presentation
-  experiment; record the evidence, dependency gaps and limitations.
+- Establish the qualified engine/toolchain and reproducible project setup
+  according to the [accepted engineering directions](<../decisions/product-engineering-baseline.md>).
+- Demonstrate the bounded engine-side visual experiment and independent
+  verification slices; record evidence and limitations.
+- Establish proportionate local checks, CI, asset handling and repeatable
+  development and validation workflows. Foundation and quality work may start
+  in parallel; visual work starts once the minimal engine environment exists.
+  Final engine/visual checks in the workflow require the relevant inputs.
 
 **Exit evidence:** Reviewed platform-consumer boundaries, explicit consumption
 and extension requirements, capability gaps and their owners, and a
-reproducible, bounded
-application/visual prototype with documented setup and limitations.
+reproducible, bounded application/visual prototype with documented setup and limitations, and a
+usable development and quality workflow.
 M0 does not require closure of all upstream RFCs or passing later integration
-gates. Decisions accepted during this phase have their own canonical record. Missing external
-contracts are identified rather than represented as implemented capabilities.
+gates. Accepted durable decisions are recorded separately; detailed work-item
+status and receipts remain in the owning issues/PRs. Missing external contracts are identified rather than represented as implemented capabilities.
 
 ### M1 — World Presentation
 

@@ -1,16 +1,17 @@
 # Documentation
 
 Use this map to find a document's purpose and authority. The repository currently
-contains a proposed M0 architecture baseline, local art tools, and bounded art research;
-it has no playable client, stable SDK, or accepted production asset contract.
+contains an accepted M0 architecture baseline and product engineering
+directions, local art tools, and bounded art research; it has no playable client, stable SDK, or accepted production asset contract.
 
 ## Start here
 
-- [Architecture overview](<architecture/overview.md>) — proposed M0 baseline,
+- [Architecture overview](<architecture/overview.md>) — accepted M0 baseline,
   logical responsibilities and decision boundaries, not implemented APIs.
+- [Product engineering baseline](<decisions/product-engineering-baseline.md>) — accepted technology, validation, licensing and quality directions.
 - [Platform consumption and dependency assessment](<reference/external-dependencies.md>) —
   required platform facilities, extension candidates, evidence and gaps.
-- [Development roadmap](<reference/roadmap.md>) — proposed phase outcomes and
+- [Development roadmap](<reference/roadmap.md>) — M0 direction and proposed later phase outcomes,
   long-lived workstreams, not delivery commitments.
 - [Art procedures and research](<art/README.md>) — specialized procedure owners and
   dated findings, with their unresolved limitations.
@@ -24,6 +25,7 @@ Types come first and topics second. The current maintained surface is small:
 | Purpose | Owner |
 |---|---|
 | Architecture | [Architecture baseline](<architecture/overview.md>) |
+| Decisions | [Product engineering baseline](<decisions/product-engineering-baseline.md>) |
 | Repository maintenance rules | [Contributing](<../CONTRIBUTING.md>) |
 | Reference / planning status | [Development roadmap](<reference/roadmap.md>), [platform consumption](<reference/external-dependencies.md>) |
 
@@ -70,7 +72,7 @@ Source-only validation and tool responsibility routes are maintained by the
 Investigate disagreements instead of flattening these sources into one ranking.
 Do not edit a normative requirement to bless drift, promote a historical success
 to general capability, or let tests substitute for architectural review. The
-project's architecture and roadmap remain proposals where marked as such.
+accepted architecture baseline and engineering directions do not turn later roadmap candidates or unimplemented contracts into demonstrated capabilities.
 
 ## Basis for these rules
 

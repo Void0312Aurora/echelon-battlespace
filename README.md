@@ -3,8 +3,8 @@
 > A customizable, world-driven simulation game built around hierarchical human and AI interaction.
 
 **Repository:** `echelon-battlespace`  
-**Project status:** M0 architecture and foundation (baseline under review)\
-**Current engine preference:** Godot 4 (not yet frozen as an implementation decision)  
+**Project status:** M0 architecture and foundation (architecture and platform assessment accepted; engineering implementation pending)\
+**Engine direction:** Godot 4, stock engine first (exact version and qualification pending)\
 **Simulation backend:** [Echelon-Forge](https://github.com/Void0312Aurora/Echelon-Forge)
 
 Echelon: Battlespace is a game product and presentation of the Echelon-Forge (E-F) platform. Its repository is independently maintained, but its architecture is platform-dependent. It is not intended to be constrained to a conventional RTS/FPS genre boundary.
@@ -69,7 +69,7 @@ After the M0 foundation work, the candidate prototype phases should establish th
 - use a low-cost representation such as sprites or impostors where appropriate;
 - demonstrate that a visual asset can be replaced without changing simulation truth.
 
-The candidate milestones are tracked in the Roadmap. The exact engine integration mode, first scenario and visual style remain open; platform consumption requirements, extension candidates and gaps are tracked separately. Early verification uses bounded synthetic, non-combat fixtures.
+The candidate milestones are tracked in the Roadmap. The exact external integration mode, first integrated scenario and production visual details remain open; platform consumption requirements, extension candidates and gaps are tracked separately. Early verification uses bounded synthetic, non-combat fixtures.
 
 ## Repository status
 
@@ -80,6 +80,7 @@ See:
 - [Documentation map and authority](<docs/README.md>)
 - [Development roadmap](<docs/reference/roadmap.md>)
 - [Architecture baseline](<docs/architecture/overview.md>)
+- [Accepted product engineering decisions](<docs/decisions/product-engineering-baseline.md>)
 - [Platform consumption and dependency assessment](<docs/reference/external-dependencies.md>)
 - [Contribution and maintenance rules](<CONTRIBUTING.md>)
 - [Local results and retained evidence](<artifacts/README.md>)
@@ -94,4 +95,4 @@ the source repository, and source-only clones do not include them.
 
 ## License
 
-The project license has not yet been selected. Do not assume that the MIT license of Godot, or the license of Echelon-Forge, automatically determines the license of this repository or of third-party assets.
+Project-owned software is licensed under [Apache-2.0](<LICENSE>). Published project-owned art is dedicated under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); project-owned written documentation is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party materials keep their applicable terms. Branding and material with unresolved rights are not included by default. See the [accepted licensing scope](<docs/decisions/product-engineering-baseline.md#licensing-and-asset-scope>) for exceptions and publication boundaries.
