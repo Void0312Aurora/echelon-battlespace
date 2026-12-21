@@ -1,0 +1,94 @@
+"""Bounded offline regressions for the manual native qualification inputs."""
+import hashlib
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+from tools.maintenance import qualify_desktop as desktop
+from tools.maintenance import validate
+
+
+class DesktopQualificationTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+
+    def archive(self, target, version="4.8.stable", omit=None):
+        archive = self.root / "templates.tpz"
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("templates/version.txt", version)
+            for member in desktop.TEMPLATES[target]:
+                if member != omit:
+                    bundle.writestr("templates/" + member, b"synthetic test fixture")
+            # Unrelated members are never extracted.
+            bundle.writestr("../outside", b"not extracted")
+        return archive, desktop.digest_file(archive)
+
+    def test_extract_only_native_members_on_both_hosts(self):
+        for target in desktop.TEMPLATES:
+            with self.subTest(target=target):
+                archive, digest = self.archive(target)
+                editor = self.root / target
+                destination = desktop.install_templates(archive, digest, "4.8.stable", target, editor)
+                self.assertEqual(destination.relative_to(editor).as_posix(),
+                                 "editor_data/export_templates/4.8.stable")
+                self.assertEqual({x.name for x in destination.iterdir()},
+                                 {"version.txt", *desktop.TEMPLATES[target]})
+                self.assertFalse((self.root / "outside").exists())
+                if target == "linux-x86_64" and os.name != "nt":
+                    self.assertTrue((destination / "linux_release.x86_64").stat().st_mode & 0o111)
+
+    def test_corruption_wrong_version_and_missing_debug_are_rejected(self):
+        target = "linux-x86_64"
+        archive, digest = self.archive(target)
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            desktop.install_templates(archive, "0" * 64, "4.8.stable", target, self.root)
+        archive, digest = self.archive(target, version="4.7.stable")
+        with self.assertRaisesRegex(ValueError, "version differs"):
+            desktop.install_templates(archive, digest, "4.8.stable", target, self.root)
+        archive, digest = self.archive(target, omit="linux_debug.x86_64")
+        with self.assertRaisesRegex(ValueError, "missing or duplicated"):
+            desktop.install_templates(archive, digest, "4.8.stable", target, self.root)
+
+    def test_ansi_errors_are_not_success(self):
+        with self.assertRaises(ValueError):
+            desktop.no_engine_errors("\x1b[91mERROR:\x1b[0m Broken")
+        desktop.no_engine_errors(validate.MARKER)
+
+    def test_editor_zip_digest_and_members(self):
+        archive = self.root / "editor.zip"
+        target = "windows-x86_64"
+        stem = "Godot_v4.8-stable"
+        files = {stem + "_win64.exe", stem + "_win64_console.exe"}
+        executable = stem + "_win64_console.exe"
+        for unexpected in (False, True):
+            with zipfile.ZipFile(archive, "w") as bundle:
+                for member in files:
+                    bundle.writestr(member, b"synthetic executable")
+                if unexpected:
+                    bundle.writestr("unexpected.txt", b"unexpected")
+            data = archive.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            pin = {"asset": archive.name, "sha256": digest, "executable": executable}
+            destination = self.root / ("bad" if unexpected else "good")
+            destination.mkdir()
+            with patch.object(validate, "engine_pin", return_value=("4.8-stable", "version", pin, files)), \
+                 patch.object(validate.urllib.request, "urlopen", side_effect=lambda *a, **k: archive.open("rb")):
+                if unexpected:
+                    with self.assertRaisesRegex(ValueError, "members differ"):
+                        validate.install_engine(self.root, target, destination)
+                else:
+                    self.assertEqual(Path(validate.install_engine(self.root, target, destination)).name, executable)
+            pin["sha256"] = "0" * 64
+            with patch.object(validate, "engine_pin", return_value=("4.8-stable", "version", pin, files)), \
+                 patch.object(validate.urllib.request, "urlopen", side_effect=lambda *a, **k: archive.open("rb")):
+                with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                    validate.install_engine(self.root, target, destination)
+
+
+if __name__ == "__main__":
+    unittest.main()
