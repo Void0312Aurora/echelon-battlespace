@@ -4,7 +4,8 @@
 below are proposals, not release dates or implementation commitments.
 
 This roadmap covers the complete product direction of Echelon: Battlespace,
-a highly customizable game built around a shared Echelon-Forge (E-F) world.
+a highly customizable game product and presentation of the Echelon-Forge
+(E-F) platform.
 It includes the product's integration and dependency outcomes as well as
 its own client, presentation, interaction, content, and tooling work.
 The [architecture overview](<../architecture/overview.md>) and
@@ -30,26 +31,44 @@ Milestones select bounded increments from the relevant workstreams.
 Assigning an external responsibility to its owner does not remove its
 integration outcome from the Battlespace roadmap.
 
-- E-F owns authoritative simulation semantics and execution. The game
-  consumes documented, owner-supported capabilities; it does not create a
-  competing simulation authority.
-- The proposed [Unified Asset Architecture (UAA)](https://github.com/Void0312Aurora/Echelon-Forge/issues/564)
-  is a shared resource governance direction, not an already available asset
-  SDK. Battlespace owns its visual asset interpretation, presentation
-  bindings and creator experience.
+- E-F is the required platform and retains shared semantic and execution
+  authority. EF Kernel is its common engineering foundation, inherited as a
+  product architecture dependency. Prefer consuming supported, semantically
+  matching platform facilities and extending them through owner-reviewed
+  mechanisms; do not create parallel authority or generic framework by default.
+- Platform capability and supported-consumption gaps remain with their owning
+  platform or contract responsibility. Product-specific implementations and
+  ordinary third-party dependencies have separate ownership and qualification.
+- Shared resource governance, including UAA compatibility, retains its
+  respective owner; its availability and consumption evidence are maintained in
+  the [dependency reference](<external-dependencies.md#assets-and-content>).
+  Battlespace owns visual asset interpretation, presentation bindings and
+  creator experience.
 - World Compiler responsibilities and availability remain subject to their
-  own design decisions. Do not assume a particular world generator is
-  available or required for an early, bounded prototype.
+  owner investigation, including whether a separate compiler is needed. Do
+  not assume a particular world generator is available or required for an
+  early, bounded prototype.
 - Engine and third-party asset dependencies require supported versions,
   compatibility evidence and appropriate rights.
 
-Record material dependencies, their owners, evidence, availability and the
-affected milestone. External implementation work needs separate owner
+The [platform consumption assessment](<external-dependencies.md>) records
+required platform consumption, extension candidates, capability/support gaps,
+product-specific duties and ordinary dependencies, with owners, evidence and
+affected milestones. External implementation work needs separate owner
 approval; this roadmap is not authorization to change another repository.
 An unresolved mandatory dependency remains visible as a blocker or an
 explicitly reviewed scope decision. A local test double or standalone visual
 demo can validate a client increment, but does not establish integration or
 complete-project acceptance.
+
+Platform and product milestones need not proceed in lockstep. With the
+upstream semantic direction established, engineering foundation, engine
+assessment, local asset workflows and bounded non-combat visual experiments
+can proceed without waiting for the entire upstream RFC program. Actual
+platform-dependent product claims must still wait for the relevant owner
+contract and product evidence. Do not substitute a temporary implementation
+of shared semantics for an unsupported contract. The dependency reference
+owns current upstream decision and qualification status.
 
 ## Milestones
 
@@ -63,20 +82,23 @@ architecture question.
 ### M0 — Architecture & Foundation
 
 - Reconcile the project introduction, architecture overview, and roadmap.
-- Establish the proposed application responsibilities and integration
-  boundary; review the actual availability of externally owned capabilities,
-  supported data-source, resource and application-lifecycle interfaces,
-  and unresolved dependencies.
+- Establish the E-F platform-consumer architecture, including the common
+  foundation dependency and product-specific responsibilities. Assess platform
+  consumption requirements and matching existing facilities, supported
+  extension candidates, capability/support gaps and ordinary engine/tool
+  dependencies without selecting unsupported implementation contracts.
 - Decide the initial engine and development workflow using a bounded
   technical experiment, documenting what the experiment does and does not
   establish about project integration.
 - Establish a supported project setup and a minimal engine-side presentation
   experiment; record the evidence, dependency gaps and limitations.
 
-**Exit evidence:** Reviewed project boundaries, an explicit integration
-direction and dependency status, and a reproducible, bounded
-application/visual prototype with documented setup and limitations. Decisions
-accepted during this phase have their own canonical record. Missing external
+**Exit evidence:** Reviewed platform-consumer boundaries, explicit consumption
+and extension requirements, capability gaps and their owners, and a
+reproducible, bounded
+application/visual prototype with documented setup and limitations.
+M0 does not require closure of all upstream RFCs or passing later integration
+gates. Decisions accepted during this phase have their own canonical record. Missing external
 contracts are identified rather than represented as implemented capabilities.
 
 ### M1 — World Presentation

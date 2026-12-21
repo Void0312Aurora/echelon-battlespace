@@ -1,13 +1,15 @@
 # Documentation
 
 Use this map to find a document's purpose and authority. The repository currently
-contains exploratory architecture, local art tools, and bounded art research;
+contains a proposed M0 architecture baseline, local art tools, and bounded art research;
 it has no playable client, stable SDK, or accepted production asset contract.
 
 ## Start here
 
-- [Architecture overview](<architecture/overview.md>) — proposed client/simulation
-  boundary and open design questions, not implemented APIs.
+- [Architecture overview](<architecture/overview.md>) — proposed M0 baseline,
+  logical responsibilities and decision boundaries, not implemented APIs.
+- [Platform consumption and dependency assessment](<reference/external-dependencies.md>) —
+  required platform facilities, extension candidates, evidence and gaps.
 - [Development roadmap](<reference/roadmap.md>) — proposed phase outcomes and
   long-lived workstreams, not delivery commitments.
 - [Art procedures and research](<art/README.md>) — specialized procedure owners and
@@ -21,9 +23,9 @@ Types come first and topics second. The current maintained surface is small:
 
 | Purpose | Owner |
 |---|---|
-| Architecture | [Exploratory system overview](<architecture/overview.md>) |
+| Architecture | [Architecture baseline](<architecture/overview.md>) |
 | Repository maintenance rules | [Contributing](<../CONTRIBUTING.md>) |
-| Reference / planning status | [Development roadmap](<reference/roadmap.md>) |
+| Reference / planning status | [Development roadmap](<reference/roadmap.md>), [platform consumption](<reference/external-dependencies.md>) |
 
 Add specifications, decisions, reference, guides, tutorials, or explanations only
 for an independent need. Do not create empty trees or relocate a specialized
@@ -75,6 +77,7 @@ project's architecture and roadmap remain proposals where marked as such.
 The organization follows Echelon-Forge's
 [documentation map](<https://github.com/Void0312Aurora/Echelon-Forge/blob/6fd3e06787b938a32bd2c6f9713c9c4bb846266f/docs/README.md>)
 and [contribution constraints](<https://github.com/Void0312Aurora/Echelon-Forge/blob/6fd3e06787b938a32bd2c6f9713c9c4bb846266f/CONTRIBUTING.md>)
-at the inspected revision. Its software contracts, license, and validation commands
-are not imported into this independent project. The local maintenance rules have
-one owner: [CONTRIBUTING.md](<../CONTRIBUTING.md>).
+at the inspected revision. Platform contracts apply within their supported
+consuming scope; E-F software licenses and validation results do not
+automatically establish Battlespace release rights or qualification. The local
+maintenance rules have one owner: [CONTRIBUTING.md](<../CONTRIBUTING.md>).
