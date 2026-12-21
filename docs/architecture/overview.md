@@ -29,6 +29,7 @@ playable client, accepted production asset contract or qualified game integratio
 | Logical responsibilities below | Proposed baseline for maintainer review, not a code or deployment layout. |
 | Godot 4; stock engine before an engine fork | Preferred candidate and engineering preference, not a version or implementation commitment. |
 | E-F and EF Kernel platform foundation | Required architectural dependency, inherited through E-F; direct use of matching generic facilities is a priority candidate, not a decision to link every module. |
+| World, UAA and Agency upstream architecture | Maintainer-agreed semantic directions in E-F; scoped qualification and unresolved product support are tracked in the [platform assessment](<../reference/external-dependencies.md#upstream-rfc-maturity-and-joined-design-investigation>). |
 | Specific supported contracts, version/distribution form, hosting mode, lifecycle and package interoperability | Unresolved; assess existing platform mechanisms and owner evidence before selecting them. |
 | Additional close-up views, larger-scale multiplayer, production content volume | Optional or deferred according to the roadmap, not conditions for the first prototype. |
 
@@ -105,8 +106,16 @@ Review missing mandatory dependencies explicitly: retain them as affected-phase
 blockers or obtain a maintainer-reviewed scope decision.
 A standalone rendering or UI experiment is not an integrated product pass.
 
-E-F is undergoing its own architectural changes. The accepted upstream
-decisions and existing tools are useful evidence, not an SDK guarantee.
+The revised upstream RFCs agree on common identity, ownership, composition
+and lifecycle principles. Preserve logical resource identity separately from
+content revisions, and distinguish presentation from shared semantics.
+Use existing generic mechanisms only where their contracts match; distinguish
+shared resource governance from consumer-specific interpretation and
+qualification. A resource update is not automatic live replacement. Prefer
+explicit owner contracts to a universal object, asset or lifecycle framework.
+Upstream accepted directions and scoped qualification inform the baseline,
+but are not an SDK or supported product interface. The maintained assessment
+owns changing upstream status and evidence, not this architecture overview.
 Keep the E-F authority boundary separate from engine-specific presentation,
 and defer selection of concrete transport, deployment, package and lifecycle
 contracts to the appropriate later reviews. No change to an external owner
@@ -250,7 +259,7 @@ A dedicated world-generation/compiler toolchain is under consideration. It shoul
 
 Potential inputs include external geospatial data, procedural generators, manual authoring, and community packages. The output should preserve semantic world data separately from engine-specific visual resources.
 
-The boundary between a future World Compiler and E-F's existing Scenario Compiler must be designed with E-F maintainers; this project should not duplicate or redefine E-F contracts unilaterally.
+The need for a separate World Compiler is under upstream design investigation; do not assume it exists or is required. Its scope and relation to existing facilities remain with the E-F owners. This project should not duplicate or redefine E-F contracts unilaterally.
 
 ## 10. Open architectural questions
 

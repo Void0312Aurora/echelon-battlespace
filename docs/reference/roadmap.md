@@ -45,8 +45,9 @@ integration outcome from the Battlespace roadmap.
   Battlespace owns visual asset interpretation, presentation bindings and
   creator experience.
 - World Compiler responsibilities and availability remain subject to their
-  own design decisions. Do not assume a particular world generator is
-  available or required for an early, bounded prototype.
+  owner investigation, including whether a separate compiler is needed. Do
+  not assume a particular world generator is available or required for an
+  early, bounded prototype.
 - Engine and third-party asset dependencies require supported versions,
   compatibility evidence and appropriate rights.
 
@@ -59,6 +60,15 @@ An unresolved mandatory dependency remains visible as a blocker or an
 explicitly reviewed scope decision. A local test double or standalone visual
 demo can validate a client increment, but does not establish integration or
 complete-project acceptance.
+
+Platform and product milestones need not proceed in lockstep. With the
+upstream semantic direction established, engineering foundation, engine
+assessment, local asset workflows and bounded non-combat visual experiments
+can proceed without waiting for the entire upstream RFC program. Actual
+platform-dependent product claims must still wait for the relevant owner
+contract and product evidence. Do not substitute a temporary implementation
+of shared semantics for an unsupported contract. The dependency reference
+owns current upstream decision and qualification status.
 
 ## Milestones
 
@@ -86,8 +96,9 @@ architecture question.
 **Exit evidence:** Reviewed platform-consumer boundaries, explicit consumption
 and extension requirements, capability gaps and their owners, and a
 reproducible, bounded
-application/visual prototype with documented setup and limitations. Decisions
-accepted during this phase have their own canonical record. Missing external
+application/visual prototype with documented setup and limitations.
+M0 does not require closure of all upstream RFCs or passing later integration
+gates. Decisions accepted during this phase have their own canonical record. Missing external
 contracts are identified rather than represented as implemented capabilities.
 
 ### M1 — World Presentation
