@@ -5,17 +5,18 @@ product direction is established in the project documents; technical choices
 remain subject to their decision records. This is not an implemented API or
 approved implementation specification.
 
-Echelon: Battlespace is an independent, highly customizable game product built
-around a shared Echelon-Forge (E-F) world. Its goal is to make participation,
-view, interaction and presentation independently composable, while enabling
-independently authored content. It is not a competing simulation implementation
-or restricted to one conventional game genre.
+Echelon: Battlespace is a highly customizable game product and presentation
+of the Echelon-Forge (E-F) platform. A separate repository is a maintenance
+boundary, not a second platform architecture. Its product goals include
+independently composable participation, view, interaction and presentation,
+and independently authored content. It is not a competing simulation
+implementation or restricted to one conventional game genre.
 
 This overview owns enduring responsibilities and boundaries. The
 [architecture RFC](https://github.com/Void0312Aurora/echelon-battlespace/issues/1)
 owns the discussion; the [roadmap](<../reference/roadmap.md>) owns phased
-product outcomes; the [external dependency reference](<../reference/external-dependencies.md>)
-owns the evidence and limitations of external facilities. At this baseline the
+product outcomes; the [platform consumption assessment](<../reference/external-dependencies.md>)
+owns availability, extension evidence, consumption limitations and capability gaps. At this baseline the
 repository has documentation, art research and offline validation tools, but no
 playable client, accepted production asset contract or qualified game integration.
 
@@ -23,11 +24,12 @@ playable client, accepted production asset contract or qualified game integratio
 
 | Topic | Status at this baseline |
 | --- | --- |
-| Product direction and independent project boundary | Existing product intent; the RFC and roadmap record its scope. |
+| E-F platform consumer and separate repository boundary | Maintainer-confirmed product placement; the RFC, roadmap and M0 work items record its scope. |
 | External simulation authority, replaceable presentation, and explicit extension boundaries | Existing design principles in the RFC and roadmap; retained as baseline proposals. |
 | Logical responsibilities below | Proposed baseline for maintainer review, not a code or deployment layout. |
 | Godot 4; stock engine before an engine fork | Preferred candidate and engineering preference, not a version or implementation commitment. |
-| Specific external contracts, hosting mode, lifecycle and package interoperability | Unresolved; require owner evidence and later review. |
+| E-F and EF Kernel platform foundation | Required architectural dependency, inherited through E-F; direct use of matching generic facilities is a priority candidate, not a decision to link every module. |
+| Specific supported contracts, version/distribution form, hosting mode, lifecycle and package interoperability | Unresolved; assess existing platform mechanisms and owner evidence before selecting them. |
 | Additional close-up views, larger-scale multiplayer, production content volume | Optional or deferred according to the roadmap, not conditions for the first prototype. |
 
 The project RFC remains open and the Roadmap is a draft. No separate accepted
@@ -39,12 +41,28 @@ only after maintainer approval.
 
 ## 1. System boundary
 
-The project is a player-facing consumer of Echelon-Forge (E-F).
+The architecture starts from E-F as the required platform, not from a
+standalone game searching for optional reusable components.
 
-- **E-F owns authoritative simulation state and simulation dynamics.**
-- **The game client owns presentation, player input, observation interfaces, and game-specific interaction.**
-- A client adapter translates between the E-F contracts and the game-facing systems.
-- The game must not create a second, conflicting authority for simulation truth.
+- **E-F owns authoritative shared semantics and execution.**
+- **EF Kernel is the platform's common, domain-neutral engineering foundation.**
+  Battlespace inherits this architectural dependency through E-F. Where a
+  product engineering requirement matches an existing supported generic
+  facility, prioritize consuming it instead of inventing a parallel mechanism.
+  Explicit direct dependencies are subject to actual consuming scope, build and
+  compatibility evidence.
+- **Battlespace owns product-specific presentation, interaction experience,
+  visual content and creator experience, application and game product duties.**
+  Consuming or extending a platform facility does not transfer its semantic
+  ownership to the game.
+- A product-facing integration boundary must respect the supported platform
+  contracts; the game must not create a second authority for shared semantics.
+
+The product assessment distinguishes mandatory platform consumption, supported
+extension candidates, unresolved platform support or capability gaps, and
+independent product-specific implementation. Ordinary engine/asset/tool
+dependencies are assessed separately. A missing platform facility is an
+owner-reviewed gap, not automatic permission for a parallel framework.
 
 Whether E-F is hosted in-process or as a separate process is an implementation decision to be made from build complexity, deployment requirements, and measured performance. The integration boundary should remain stable across either choice.
 
@@ -55,12 +73,12 @@ services, repositories, or parallel implementation commitments.
 
 | Responsibility | Battlespace ownership | High-level dependency / boundary |
 | --- | --- | --- |
-| Application, foundation and integration | Application organization, technical/build/launch configuration, application lifecycle, dependency compatibility and engineering verification. | External runtime, source and service-lifecycle support retain their external owners. Product preferences are not technical configuration. |
+| Application, foundation and integration | Product application organization, technical/build/launch configuration, local application lifecycle, platform consumption and engineering verification. | Consume matching EF Kernel generic facilities where qualified; platform runtime and application-facing support retain E-F ownership. Product preferences are not technical configuration. |
 | World and presentation | Visual scene organization, camera behavior, representations, animation, rendering, audio and visual performance. | Display consumes the agreed, supported source; visual state is not authoritative world state. Asset compatibility is owned by Assets and content; player-facing view settings are owned by Player experience. |
 | Player experience | UI, selection, accessibility, input and view profiles, player-facing interaction experience. | The backend's documented information and interaction boundaries retain their own authority. No specific external player-facing interface is established by this baseline. |
-| Assets and content | Visual resource interpretation, import and validation, appearance profiles, product-side package authoring rules, metadata, discovery, dependency/conflict checks, packaging and content compatibility diagnostics. | Shared semantic content and resource governance retain their external owners. Creator tools consume these package and validation rules instead of establishing a second owner. |
+| Assets and content | Visual resource interpretation, import and validation, appearance profiles, product-side package metadata, discovery, packaging, product conflict/compatibility policy and diagnostics. | Shared resource governance and generic matching reference/dependency facilities remain platform-owned; consume or extend them within supported scope. Product-specific admission rules remain with Assets and content, used by Creator tooling. |
 | Game product | Product/session experience, menus, onboarding, local preferences, supported save/playback experience, release and distribution. | Application owns technical launch/build configuration; external session and persistence semantics retain their respective owners. Release qualification consumes engineering and content evidence. |
-| Creator tooling | Editor workflows, asset/scene previews, content creation and presentation of import/validation diagnostics. | Reuse the validation and package rules owned by Assets and content. Engine tools, supported content contracts and rights constrain usable inputs and outputs. |
+| Creator tooling | Editor workflows, asset/scene previews, content creation and presentation of import/validation diagnostics. | Consume the validation and package rules owned by Assets and content. Engine tools, supported content contracts and rights constrain usable inputs and outputs. |
 
 Application responsibilities coordinate the product experience; presentation
 and UI use the agreed external source rather than establish a separate world.
@@ -76,15 +94,15 @@ owner of shared object identity or semantics.
 
 ### 1.2 External ownership and integration evidence
 
-Battlespace owns its product integration and qualification, not the independent
-implementation responsibilities of E-F, Godot, future world-authoring tools
-or other dependencies. The dependency reference starts with the required
-responsibility and distinguishes owner boundaries, supported consumption,
-shared contracts, design borrowing, independent implementation and unresolved
-dependencies. Similar behavior is not evidence of shared semantics or a
-supported reusable contract. Review missing mandatory dependencies explicitly:
-retain them as affected-phase blockers or obtain a maintainer-reviewed scope
-decision.
+Battlespace owns product integration and qualification; E-F owns its platform
+facilities and extension contracts. A matched shared requirement first seeks
+an existing supported platform mechanism. If the contract is not available or
+its supported scope is uncertain, record the gap and require the platform
+owner's decision. Product-specific responsibilities can use ordinary engine
+primitives without assuming the game is independent of the platform. Similar
+behavior alone does not establish supported consumption or extension.
+Review missing mandatory dependencies explicitly: retain them as affected-phase
+blockers or obtain a maintainer-reviewed scope decision.
 A standalone rendering or UI experiment is not an integrated product pass.
 
 E-F is undergoing its own architectural changes. The accepted upstream
@@ -175,7 +193,7 @@ The project should distinguish semantic content from visual assets.
 Preserve the distinction between shared resource governance and visual
 interpretation, including compatibility with the shared UAA direction.
 The [dependency reference](<../reference/external-dependencies.md#assets-and-content>)
-owns UAA maturity and reuse evidence. Do not introduce a competing semantic
+owns UAA maturity, shared-resource extension candidates and capability-gap evidence. Do not introduce a competing semantic
 asset owner or assume an unreviewed shared package contract. The game owns its
 visual compatibility and presentation tooling.
 
@@ -247,8 +265,8 @@ The boundary between a future World Compiler and E-F's existing Scenario Compile
 - What is the smallest useful editor and mod SDK?
 - Which capabilities genuinely require engine source changes?
 
-The dependency reference records which external questions need owner review
-and which milestones they affect. Resolve engine and initial supported
+The platform assessment records consumption requirements, available
+extension directions, unresolved owner decisions and affected milestones. Resolve engine and initial supported
 development targets during foundation work; resolve visual compatibility and
 creator contracts against bounded, rights-cleared examples rather than a
 speculative all-purpose SDK. M0 verification uses small synthetic, non-combat

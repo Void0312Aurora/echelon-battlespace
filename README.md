@@ -7,7 +7,7 @@
 **Current engine preference:** Godot 4 (not yet frozen as an implementation decision)  
 **Simulation backend:** [Echelon-Forge](https://github.com/Void0312Aurora/Echelon-Forge)
 
-Echelon: Battlespace is an independent game project exploring a different way to interact with large-scale, customizable simulations. It is not intended to be constrained to a conventional RTS/FPS genre boundary.
+Echelon: Battlespace is a game product and presentation of the Echelon-Forge (E-F) platform. Its repository is independently maintained, but its architecture is platform-dependent. It is not intended to be constrained to a conventional RTS/FPS genre boundary.
 
 The central idea is that a player can participate in a simulated world at different decision levels: issuing high-level organizational commands, controlling a formation, or directly controlling an individual unit. Human input is treated as one possible decision source for an Agent/Policy interface, alongside scripted, learned, or other custom policies.
 
@@ -26,7 +26,13 @@ The project aims to explore:
 
 ## Architectural boundary
 
-Echelon-Forge remains the simulation authority. This repository is intended to own the player-facing client and game-specific systems, including:
+Echelon-Forge is the required platform, not an optional component source. Its
+shared semantic authority and common EF Kernel foundation are part of the
+product's architecture. Battlespace consumes supported platform facilities and
+considers extensions through their owning contracts; it does not assume that
+every client module must link the Kernel directly or that every proposed
+facility is already available. This repository owns player-facing and
+product-specific responsibilities, including:
 
 - observation and interaction adapters;
 - camera, view, and control interfaces;
@@ -34,7 +40,11 @@ Echelon-Forge remains the simulation authority. This repository is intended to o
 - asset import, validation, packaging, and mod discovery;
 - game UI and presentation.
 
-The client must not silently become the authority for simulation state. Visual changes must not implicitly alter authoritative simulation semantics.
+The client must not silently become the authority for simulation state.
+Visual changes must not implicitly alter authoritative simulation semantics.
+Where a requirement belongs to the shared platform, investigate existing
+facilities first; record missing or unqualified capabilities with their platform
+owner rather than establishing a parallel product implementation by default.
 
 A separate World Compiler / world-generation project is being considered, but its repository boundary and contracts have not yet been decided. This project should avoid depending on a particular generator or terrain source prematurely.
 
@@ -59,7 +69,7 @@ After the M0 foundation work, the candidate prototype phases should establish th
 - use a low-cost representation such as sprites or impostors where appropriate;
 - demonstrate that a visual asset can be replaced without changing simulation truth.
 
-The candidate milestones are tracked in the Roadmap. The exact engine integration mode, first scenario and visual style remain open; external support and limitations are tracked separately. Early verification uses bounded synthetic, non-combat fixtures.
+The candidate milestones are tracked in the Roadmap. The exact engine integration mode, first scenario and visual style remain open; platform consumption requirements, extension candidates and gaps are tracked separately. Early verification uses bounded synthetic, non-combat fixtures.
 
 ## Repository status
 
@@ -70,7 +80,7 @@ See:
 - [Documentation map and authority](<docs/README.md>)
 - [Development roadmap](<docs/reference/roadmap.md>)
 - [Architecture baseline](<docs/architecture/overview.md>)
-- [External dependency reference](<docs/reference/external-dependencies.md>)
+- [Platform consumption and dependency assessment](<docs/reference/external-dependencies.md>)
 - [Contribution and maintenance rules](<CONTRIBUTING.md>)
 - [Local results and retained evidence](<artifacts/README.md>)
 - [Architecture RFC](https://github.com/Void0312Aurora/echelon-battlespace/issues/1)
