@@ -3,8 +3,8 @@
 > A customizable, world-driven simulation game built around hierarchical human and AI interaction.
 
 **Repository:** `echelon-battlespace`  
-**Project status:** M0 architecture and foundation (architecture and platform assessment accepted; engineering implementation pending)\
-**Engine direction:** Godot 4, stock engine first (exact version and qualification pending)\
+**Project status:** M0 architecture and foundation (architecture and platform assessment accepted; engineering foundation in progress)\
+**Engine direction:** Godot 4, stock engine first (4.8 stable pinned for foundation work; target qualification pending)\
 **Simulation backend:** [Echelon-Forge](https://github.com/Void0312Aurora/Echelon-Forge)
 
 Echelon: Battlespace is a game product and presentation of the Echelon-Forge (E-F) platform. Its repository is independently maintained, but its architecture is platform-dependent. It is not intended to be constrained to a conventional RTS/FPS genre boundary.
@@ -73,10 +73,11 @@ The candidate milestones are tracked in the Roadmap. The exact external integrat
 
 ## Repository status
 
-This repository is currently a documentation and architecture starting point. It does **not** yet contain a playable game, a Godot project, a stable SDK, a finalized asset contract, or a production-ready mod system. Statements above describe project intent, not implemented capabilities.
+The repository includes a minimal stock Godot application foundation that loads a neutral room independently of external platform services. It does **not** yet contain a playable game, a stable SDK, a finalized asset contract, a production-ready mod system, or a qualified full desktop release. Statements above describe project intent, not implemented capabilities.
 
 See:
 
+- [Godot development and desktop export](<docs/guides/godot-development.md>) — acquire the pinned engine and run the minimal project.
 - [Documentation map and authority](<docs/README.md>)
 - [Development roadmap](<docs/reference/roadmap.md>)
 - [Architecture baseline](<docs/architecture/overview.md>)

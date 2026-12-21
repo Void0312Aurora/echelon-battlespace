@@ -8,3 +8,8 @@ __pycache__/
 # Images, meshes, textures, archives, run manifests and historical scripts stay local.
 /artifacts/*
 !/artifacts/README.md
+
+# Godot import/cache and local editor state (source scenes and .uid sidecars are tracked).
+/game/.godot/
+/game/.import/
+/game/.export/

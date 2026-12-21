@@ -1,0 +1,103 @@
+# Godot development and desktop export
+
+The [Godot project](<../../game/project.godot>) is the minimal desktop
+application foundation. Its checked-in main scene is an original neutral room
+with primitive meshes, lighting, camera, and startup witness. It needs no
+Blender input, local research artifact, native extension, or platform service.
+It is not an authoritative world or a production visual prototype.
+
+## Toolchain
+
+- Use the stock, non-.NET Godot **4.8 stable**, x86_64, for Linux and Windows.
+  The exact version string, official archive names, SHA-256 digests, executable
+  names, and matching export-template archive are pinned in
+  [game/toolchain.json](<../../game/toolchain.json>). Acquire them from the
+  [official release](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable)
+  and verify the selected archive SHA-256 against that record before extraction.
+  Keep both Windows ZIP executables together; the console wrapper is the CLI
+  entry point. Linux can use `sha256sum`, Windows `Get-FileHash -Algorithm SHA256`.
+- Compare the chosen executable's `--version` output with `godot_version` in
+  the pin, not just the major/minor version. The stock Compatibility renderer
+  (`gl_compatibility`) is selected for broad desktop support and a minimal
+  primitive scene that does not need advanced rendering features. See the
+  [renderer overview](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html).
+  This choice is not a full renderer or product performance qualification.
+- No extra package manager, .NET runtime, C++ toolchain, plug-in, external
+  assets or platform SDK is required for the checked-in scene. A later work
+  item must justify and verify any added dependency.
+- If a project export is needed, acquire the exact matching standard template
+  archive from the same release, verify its digest and install it using the
+  editor's **Editor > Manage Export Templates** dialog. Refer to the
+  [official export instructions](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html).
+  The editor, templates, caches and generated exports are not tracked here.
+
+## Run from a source checkout
+
+Run these from the repository root using the pinned executable named `godot`
+(or use its absolute path instead). For desktop editing, open the project in
+Godot and run the main scene:
+
+```sh
+godot --path game --editor
+godot --path game
+```
+
+For a source-only launch check without a display server:
+
+```sh
+godot --headless --path game --editor --import --quit
+godot --headless --path game --quit-after 3
+```
+
+Both commands must exit successfully with no engine/script errors. The second
+command must emit `BATTLESPACE_FOUNDATION_READY` when the actual main scene's
+`_ready()` runs. The equivalent commands on Windows use the console executable
+specified in the toolchain record. Headless startup demonstrates scene loading,
+not pixel rendering, interactive window behavior or target native export.
+
+The [foundation scene](<../../game/scenes/foundation_room.tscn>) is the small
+launch handoff for visual reference work; its meshes are primitive Godot
+resources, and it is intentionally not a full art-validation fixture. Existing
+[repository checks](<../../tools/README.md>) are maintained separately.
+
+## Desktop exports
+
+The tracked [export presets](<../../game/export_presets.cfg>) select Linux and
+Windows desktop x86_64 release builds, with project data embedded in the
+executable. Create the output directories first. On Linux:
+
+```sh
+mkdir -p tmp/exports/linux tmp/exports/windows
+godot --headless --path game --export-release "Linux Desktop" "$PWD/tmp/exports/linux/battlespace.x86_64"
+godot --headless --path game --export-release "Windows Desktop" "$PWD/tmp/exports/windows/battlespace.exe"
+./tmp/exports/linux/battlespace.x86_64 --headless --quit-after 3
+```
+
+On Windows with the pinned console executable available as `$Godot`:
+
+```powershell
+New-Item -Force -ItemType Directory tmp/exports/windows | Out-Null
+& $Godot --headless --path game --export-release 'Windows Desktop' (Join-Path (Get-Location) 'tmp/exports/windows/battlespace.exe')
+```
+
+Launch the exported EXE on actual Windows and observe the neutral room/normal
+exit. A cross-export is not evidence of native Windows launch. Treat missing
+export templates, incompatible graphics environments, or any failed export as
+an explicit qualification gap; do not substitute a PCK pack, the editor binary,
+or a differently versioned template and call the target export successful.
+The presets are checked in; their target build/launch qualifications require
+actual receipts in the owning issue or pull request.
+
+## Source and rights
+
+Project settings and the startup script are original project software under
+[Apache-2.0](<../../LICENSE>). The purpose-made neutral primitive scene is a
+public test asset under the
+[accepted licensing scope](<../decisions/product-engineering-baseline.md#licensing-and-asset-scope>)
+(CC0 1.0 to the extent of project-owned rights). There is no imported third-party
+art or local research data. Godot is a separately acquired MIT-licensed engine;
+its bundled third-party components retain their own terms. Before distributing
+an exported game include applicable engine license text and notices per the
+[Godot licensing guidance](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html)
+and the actual export inputs. No exported executable is published by this
+foundation source change.
