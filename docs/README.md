@@ -2,10 +2,13 @@
 
 Use this map to find a document's purpose and authority. The repository currently
 contains an accepted M0 architecture baseline and product engineering
-directions, local art tools, and bounded art research; it has no playable client, stable SDK, or accepted production asset contract.
+directions, a minimal Godot application foundation, local art tools, and
+bounded art research; it has no playable game, stable SDK, or accepted
+production asset contract.
 
 ## Start here
 
+- [Godot development and desktop export](<guides/godot-development.md>) — setup, launch, and export the bounded application foundation.
 - [Architecture overview](<architecture/overview.md>) — accepted M0 baseline,
   logical responsibilities and decision boundaries, not implemented APIs.
 - [Product engineering baseline](<decisions/product-engineering-baseline.md>) — accepted technology, validation, licensing and quality directions.
@@ -26,6 +29,7 @@ Types come first and topics second. The current maintained surface is small:
 |---|---|
 | Architecture | [Architecture baseline](<architecture/overview.md>) |
 | Decisions | [Product engineering baseline](<decisions/product-engineering-baseline.md>) |
+| Guides | [Godot development and desktop export](<guides/godot-development.md>) |
 | Repository maintenance rules | [Contributing](<../CONTRIBUTING.md>) |
 | Reference / planning status | [Development roadmap](<reference/roadmap.md>), [platform consumption](<reference/external-dependencies.md>) |
 
