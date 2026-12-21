@@ -1,5 +1,6 @@
 """Bounded offline regressions for the manual native qualification inputs."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -9,6 +10,7 @@ import zipfile
 
 from tools.maintenance import qualify_desktop as desktop
 from tools.maintenance import validate
+from assets.source.reference_room.build_surface_pattern import build
 
 
 class DesktopQualificationTests(unittest.TestCase):
@@ -58,6 +60,29 @@ class DesktopQualificationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             desktop.no_engine_errors("\x1b[91mERROR:\x1b[0m Broken")
         desktop.no_engine_errors(validate.MARKER)
+
+    def test_graphical_receipt_requires_display_marker_and_actual_png_dimensions(self):
+        image = self.root / "frame.png"
+        image.write_bytes(build())
+        metadata = {"display_backend": "X11", "renderer": "gl_compatibility",
+                    "adapter": "synthetic test only", "width": 32, "height": 32}
+        def log(data):
+            return "\n".join([validate.MARKER, json.dumps(data), desktop.GRAPHICS_MARKER])
+        self.assertEqual(desktop.verify_graphical_receipt(log(metadata), image, [validate.MARKER]), metadata)
+        for changes, pattern in [
+            ({"display_backend": "headless"}, "non-headless"),
+            ({"renderer": "wrong"}, "renderer"),
+            ({"width": 96}, "dimensions"),
+        ]:
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, pattern):
+                desktop.verify_graphical_receipt(log({**metadata, **changes}), image, [validate.MARKER])
+        with self.assertRaisesRegex(ValueError, "Missing graphical launch witness"):
+            desktop.verify_graphical_receipt(validate.MARKER, image, [validate.MARKER])
+        with self.assertRaisesRegex(ValueError, "engine or script error"):
+            desktop.verify_graphical_receipt("ERROR: shader error\n" + log(metadata), image, [validate.MARKER])
+        image.write_bytes(b"not a PNG")
+        with self.assertRaisesRegex(ValueError, "PNG frame"):
+            desktop.verify_graphical_receipt(log(metadata), image, [validate.MARKER])
 
     def test_editor_zip_digest_and_members(self):
         archive = self.root / "editor.zip"

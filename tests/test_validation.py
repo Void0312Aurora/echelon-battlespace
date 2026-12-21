@@ -76,18 +76,26 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(validate.select(paths, self.root)["visual_assets"][0], "required")
         self.assertEqual(validate.select(None, self.root)["visual_assets"][0], "required")
 
-    def test_reference_fixture_requires_its_own_marker(self):
+    def test_each_reference_slice_requires_its_own_marker(self):
         self.project()
-        fixture = self.root / validate.REFERENCE_SCENE
-        fixture.parent.mkdir(parents=True)
-        fixture.write_text("", encoding="utf-8")
+        for scene, _ in validate.REFERENCE_SLICES:
+            fixture = self.root / scene
+            fixture.parent.mkdir(parents=True, exist_ok=True)
+            fixture.write_text("", encoding="utf-8")
         pin = ("4.8-stable", "4.8.stable.official.6b1d9928d", {}, set())
+        markers = [marker for _, marker in validate.REFERENCE_SLICES]
+        prefix = [pin[1], "import OK", validate.MARKER]
         with patch.object(validate, "engine_pin", return_value=pin), patch.object(validate, "host_target", return_value="linux-x86_64"):
-            for output, expected in [(validate.REFERENCE_MARKER, "passed"),
-                                     (validate.MARKER, "failed"),
-                                     ("ERROR: fixture broken\n" + validate.REFERENCE_MARKER, "failed")]:
-                with self.subTest(output=output), patch.object(validate, "run", side_effect=[pin[1], "import OK", validate.MARKER, output]):
-                    self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], expected)
+            with patch.object(validate, "run", side_effect=prefix + markers) as runner:
+                self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], "passed")
+                self.assertEqual(runner.call_count, 3 + len(markers))
+            for i, marker in enumerate(markers):
+                for bad_output in (validate.MARKER, "ERROR: fixture broken\n" + marker):
+                    with self.subTest(slice=i, output=bad_output), patch.object(validate, "run", side_effect=prefix + markers[:i] + [bad_output]):
+                        self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], "failed")
+            (self.root / validate.REFERENCE_SLICES[-1][0]).unlink()
+            with patch.object(validate, "run", side_effect=prefix + markers[:-1]):
+                self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], "failed")
 
     def test_full_check_and_no_changes_are_distinct(self):
         self.assertEqual(self.states(None)["source"], "required")

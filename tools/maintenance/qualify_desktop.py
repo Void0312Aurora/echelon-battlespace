@@ -1,4 +1,4 @@
-"""Explicit native desktop export and headless launch qualification (not a graphics test)."""
+"""Explicit native desktop export/launch; graphical frame receipts are opt-in."""
 import argparse
 import hashlib
 import json
@@ -6,6 +6,7 @@ from pathlib import Path
 import platform
 import re
 import shutil
+import struct
 import tempfile
 import urllib.request
 import zipfile
@@ -79,7 +80,59 @@ def no_engine_errors(output):
         raise ValueError("Godot reported an engine or script error")
 
 
-def qualify(root, archive=None):
+GRAPHICS_MARKER = "BATTLESPACE_GRAPHICS_FRAME_CAPTURED"
+
+
+def verify_graphical_receipt(log, image, required_markers):
+    no_engine_errors(log)
+    lines = [line.strip() for line in log.splitlines()]
+    for marker in (*required_markers, GRAPHICS_MARKER):
+        if marker not in lines:
+            raise ValueError(f"Missing graphical launch witness: {marker}")
+    metadata = None
+    for line in lines:
+        if not line.startswith("{"):
+            continue
+        try:
+            candidate = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(candidate, dict) and "display_backend" in candidate:
+            metadata = candidate
+    if not metadata or not isinstance(metadata.get("display_backend"), str) or metadata["display_backend"].lower() in ("", "headless"):
+        raise ValueError("Missing non-headless display backend receipt")
+    if metadata.get("renderer") != "gl_compatibility" or not metadata.get("adapter"):
+        raise ValueError("Missing pinned renderer and adapter receipt")
+    data = image.read_bytes()
+    if (len(data) < 45 or data[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
+            or not data.endswith(b"\x00\x00\x00\x00IEND\xaeB`\x82")):
+        raise ValueError("Missing complete PNG frame receipt")
+    width, height = struct.unpack(">II", data[16:24])
+    if width < 32 or height < 32 or (width, height) != (metadata.get("width"), metadata.get("height")):
+        raise ValueError("PNG frame dimensions disagree with renderer receipt")
+    return metadata
+
+
+def capture_graphics(command, cwd, output, name, required_markers):
+    image = output / (name + ".png")
+    logfile = output / (name + ".log")
+    if image.exists() or logfile.exists():
+        raise ValueError("Refusing to overwrite a prior graphical receipt")
+    try:
+        stdout = validate.run(command + ["--windowed", "--resolution", "960x540",
+                                        "--audio-driver", "Dummy", "--log-file", str(logfile),
+                                        "--", "--capture-frame", str(image)], cwd, timeout=180)
+    finally:
+        if logfile.is_file():
+            print(logfile.read_text(encoding="utf-8", errors="replace"), flush=True)
+    log = logfile.read_text(encoding="utf-8", errors="replace")
+    metadata = verify_graphical_receipt(stdout + "\n" + log, image, required_markers)
+    receipt = {**metadata, "capture": image.name, "sha256": digest_file(image)}
+    print(json.dumps(receipt, indent=2), flush=True)
+    return receipt
+
+
+def qualify(root, archive=None, graphics_output=None):
     target = validate.host_target()
     release, version, pin = template_pin(root, target)
     preset, filename = PRESETS[target]
@@ -127,14 +180,33 @@ def qualify(root, archive=None):
             "startup_marker_in_native_log": True, "graphical_observation": "not executed",
         }
         print(json.dumps(result, indent=2), flush=True)
+        if graphics_output is not None:
+            graphics_output.mkdir(parents=True, exist_ok=False)
+            # The exported native application is the foundation graphics witness.
+            receipt = capture_graphics([str(binary)], native, graphics_output,
+                                       "native-foundation", [validate.MARKER])
+            result["graphical_observation"] = "frame captured; visual inspection still required"
+            result["native_graphical_receipt"] = receipt
+            # All other scenes are source-project captures with the exact same editor and display.
+            result["source_fixture_graphical_receipts"] = [
+                capture_graphics([executable, "--path", str(root / "game"),
+                                  "res://" + scene.removeprefix("game/")],
+                                 root, graphics_output, Path(scene).stem,
+                                 [validate.MARKER, marker])
+                for scene, marker in validate.REFERENCE_SLICES
+            ]
+            print(json.dumps(result, indent=2), flush=True)
         return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--templates", type=Path, help="Previously acquired official TPZ, verified against the pin")
+    parser.add_argument("--graphics-output", type=Path,
+                        help="Fresh directory for real desktop PNG/log receipts; requires a display")
     args = parser.parse_args()
-    qualify(ROOT, args.templates.resolve() if args.templates else None)
+    qualify(ROOT, args.templates.resolve() if args.templates else None,
+            args.graphics_output.resolve() if args.graphics_output else None)
 
 
 if __name__ == "__main__":
