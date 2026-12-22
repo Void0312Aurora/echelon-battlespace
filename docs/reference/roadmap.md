@@ -1,7 +1,7 @@
 # Development Roadmap
 
-**Status:** M0 foundation direction accepted; later milestone scope and
-ordering remain proposals, not release dates or implementation commitments.
+**Status:** M0 accepted and closed; M1 approved and in progress. M2 and later
+milestone scope and ordering remain proposals, not release dates or implementation commitments.
 
 This roadmap covers the complete product direction of Echelon: Battlespace,
 a highly customizable game product and presentation of the Echelon-Forge
@@ -106,6 +106,17 @@ status and receipts remain in the owning issues/PRs. Missing external contracts 
 
 ### M1 — World Presentation
 
+Active [M1 milestone](https://github.com/Void0312Aurora/echelon-battlespace/milestone/2).
+The approved increment is a single bounded fictional non-combat viewing sample.
+Existing M0 fixtures remain regression controls; platform support assessment and
+product-side standalone presentation may proceed independently.
+Detailed work scope, dependencies and evidence are owned by
+[#26](https://github.com/Void0312Aurora/echelon-battlespace/issues/26),
+[#27](https://github.com/Void0312Aurora/echelon-battlespace/issues/27),
+[#28](https://github.com/Void0312Aurora/echelon-battlespace/issues/28),
+[#29](https://github.com/Void0312Aurora/echelon-battlespace/issues/29) and
+[#19](https://github.com/Void0312Aurora/echelon-battlespace/issues/19).
+
 - Establish a usable visual presentation of a small fictional world and
   generic objects through the agreed, supported E-F data-source boundary.
 - Demonstrate that the shared-world display derives from the authorized
@@ -117,7 +128,9 @@ status and receipts remain in the owning issues/PRs. Missing external contracts 
 **Exit evidence:** A reproducible viewer whose E-F data-source integration
 and client presentation have both been demonstrated for a bounded, non-combat
 fixture. Standalone visual testing is an intermediate increment, not a
-substitute for the agreed source integration.
+substitute for the agreed source integration. The previously deferred #19
+representative desktop measurement and physical interaction observations are
+within the M1 acceptance scope; thresholds follow measured product needs.
 
 ### M2 — Interactive Prototype
 

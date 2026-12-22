@@ -15,8 +15,8 @@ production asset contract.
 - [Product engineering baseline](<decisions/product-engineering-baseline.md>) — accepted technology, validation, licensing and quality directions.
 - [Platform consumption and dependency assessment](<reference/external-dependencies.md>) —
   required platform facilities, extension candidates, evidence and gaps.
-- [Development roadmap](<reference/roadmap.md>) — M0 direction and proposed later phase outcomes,
-  long-lived workstreams, not delivery commitments.
+- [Development roadmap](<reference/roadmap.md>) — accepted M0, active M1 and proposed later phase outcomes,
+  long-lived workstreams, not release commitments.
 - [Art procedures and research](<art/README.md>) — specialized procedure owners and
   dated findings, with their unresolved limitations.
 - [Contribution rules](<../CONTRIBUTING.md>) — documentation placement, lifecycle,
