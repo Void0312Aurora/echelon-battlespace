@@ -69,6 +69,49 @@ with the normal graphical scene before visual acceptance. A captured still
 does not demonstrate smooth animation or real pointer interaction, and a
 virtual software-rendered display does not establish representative performance.
 
+## Reproducible graphical observation and baseline
+
+In a supported local graphical desktop session, from a clean committed
+checkout with the pinned editor, run:
+
+```sh
+python -B -X utf8 tools/maintenance/observe_reference_room.py --output tmp/reference-observation
+```
+
+Choose a fresh output directory per run. The bounded source-only invocation
+imports once and loads the four scenes separately. It captures the original
+and stylized lamp under the same room/light/camera settings; captures both
+signed poses while the animation naturally advances and verifies a wrap;
+then uses scripted mouse events routed through the Godot UI to change
+viewpoint and selected prop and captures the two visible states. The neutral
+selection disc is only a local visual cue. Actual physical mouse and smoothness
+observations remain manual, using the normal scene invocation above.
+
+The material scene records 120 frame-to-frame intervals after 60 drawn warmup
+frames, with an uncapped engine frame limit, requested disabled VSync and
+actual returned VSync mode. The raw JSON includes intervals, Godot engine
+process-time monitor samples, static memory, draw calls, rendered primitives,
+reported video memory, CPU/adapter, renderer, viewport and OS. Frame-time
+summary uses median, nearest-rank p95, and extrema. Engine process time is not
+CPU utilization; zero/unavailable video memory telemetry is not proof of
+zero GPU use. Frame intervals include scheduling/presentation effects and
+are not isolated GPU timing. Repeat on a representative qualified target
+desktop to establish a baseline; do not infer large-scene performance or
+arbitrary FPS thresholds from the tiny sample.
+
+Use the `observation` input of the existing
+[on-demand desktop qualification workflow](<../../../.github/workflows/desktop-qualification.yml>)
+for hosted software-backed graphical runs without downloading export templates.
+The runner saves six PNGs, raw JSON, hash/statistics summary, and the execution
+log. Human pixel comparison remains required. Hosted software-backed results
+qualify the observation procedure, not representative hardware performance.
+
+Visual comparison intent: unobscured low-poly lamp/profile and floor contact,
+broad restrained texture bands, distinct muted teal/warm coloration, stable
+lighting response, visible signed shade motion and clear selection cue. Compare
+the paired import/material frames and inspect the two camera states. This is
+a local feasibility target, not a production style freeze.
+
 ## Optional shared-resource preflight
 
 From the repository root, with a trusted local Echelon-Forge checkout containing

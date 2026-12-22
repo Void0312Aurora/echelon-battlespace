@@ -22,7 +22,8 @@ func _ready() -> void:
 			return
 		part.material_override = shade if part_name == "LampShade" else base
 		var applied := part.material_override as ShaderMaterial
-		if applied == null or applied.shader != SURFACE or applied.get_shader_parameter("surface_pattern") != PATTERN:
+		var expected := Color(0.8, 0.64, 0.39) if part_name == "LampShade" else Color(0.16, 0.37, 0.36)
+		if applied == null or applied.shader != SURFACE or applied.get_shader_parameter("surface_pattern") != PATTERN or applied.get_shader_parameter("base_color") != expected:
 			push_error("Stylized material was not applied: " + part_name)
 			get_tree().quit(1)
 			return

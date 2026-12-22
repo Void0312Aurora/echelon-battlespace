@@ -136,6 +136,15 @@ binary exports or engine templates. These are frame-capture receipts and
 must be visually reviewed; normal interactive desktop observations and
 representative performance measurements remain separate.
 
+## Source fixture observation (without native exports)
+
+For graphical comparison and bounded frame-time measurement on a qualified
+desktop, see the [reference-room observation instructions](<../../game/fixtures/reference_room/README.md#reproducible-graphical-observation-and-baseline>).
+The existing workflow's `observation` input selects this source-only path
+instead of the native export job. It downloads only the pinned editor and
+retains small graphical/measurement receipts. It does not rerun native
+export qualification or the normal PR matrix.
+
 ## Source and rights
 
 Project settings and the startup script are original project software under
