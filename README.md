@@ -3,7 +3,7 @@
 > A customizable, world-driven simulation game built around hierarchical human and AI interaction.
 
 **Repository:** `echelon-battlespace`  
-**Project status:** [M0 architecture and foundation](https://github.com/Void0312Aurora/echelon-battlespace/milestone/1) accepted and closed within its reviewed scope; M1 remains a candidate phase\
+**Project status:** [M0 architecture and foundation](https://github.com/Void0312Aurora/echelon-battlespace/milestone/1) accepted and closed within its reviewed scope; [M1 World Presentation](https://github.com/Void0312Aurora/echelon-battlespace/milestone/2) approved and in progress\
 **Engine direction:** Godot 4, stock engine first (4.8 stable pinned; bounded Windows and Linux x86_64 native export and graphical feasibility evidence accepted)\
 **Simulation backend:** [Echelon-Forge](https://github.com/Void0312Aurora/Echelon-Forge)
 
@@ -60,7 +60,7 @@ A separate World Compiler / world-generation project is being considered, but it
 
 ## Early prototype direction
 
-After the M0 foundation work, the candidate prototype phases should establish the integration and interaction model rather than content volume:
+After the M0 foundation work, M1 and subsequent candidate prototype phases should establish the integration and interaction model rather than content volume:
 
 - load and visualize a small E-F-driven world;
 - inspect and select semantic entities;
@@ -69,7 +69,7 @@ After the M0 foundation work, the candidate prototype phases should establish th
 - use a low-cost representation such as sprites or impostors where appropriate;
 - demonstrate that a visual asset can be replaced without changing simulation truth.
 
-The candidate milestones are tracked in the Roadmap. The exact external integration mode, first integrated scenario and production visual details remain open; platform consumption requirements, extension candidates and gaps are tracked separately. Early verification uses bounded synthetic, non-combat fixtures.
+M1 is active; subsequent candidate milestones are tracked in the Roadmap. The exact external integration mode, first integrated scenario and production visual details remain open; platform consumption requirements, extension candidates and gaps are tracked separately. Early verification uses bounded synthetic, non-combat fixtures.
 
 ## Repository status
 
