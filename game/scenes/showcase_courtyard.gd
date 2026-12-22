@@ -14,12 +14,20 @@ const MAX_SIZE := 12.5
 const ROTATION_PER_PIXEL := 0.24
 const ZOOM_STEP := 0.8
 const PICK_LAYER := 1
+const SCULPTURE_CLIP := &"sway"
+
+@export var painted_bench_finish: StandardMaterial3D
 
 @onready var camera: Camera3D = $Camera
 @onready var props: Node3D = $Props
 @onready var selection_cue: MeshInstance3D = $SelectionCue
 @onready var selection_label: Label = $Overlay/SelectionPanel/Margin/Rows/Selection
 @onready var clear_button: Button = $Overlay/SelectionPanel/Margin/Rows/Clear
+@onready var bench_seat: MeshInstance3D = $Props/Bench/Seat
+@onready var bench_back: MeshInstance3D = $Props/Bench/Back
+@onready var sculpture_player: AnimationPlayer = $Props/Sculpture/AnimationPlayer
+@onready var finish_button: Button = $Overlay/PresentationPanel/Margin/Rows/Finish
+@onready var playback_button: Button = $Overlay/PresentationPanel/Margin/Rows/Playback
 
 var _yaw: float = DEFAULT_YAW
 var _view_size: float = DEFAULT_SIZE
@@ -30,6 +38,9 @@ var _pick_end: Vector3
 
 func _ready() -> void:
 	clear_button.pressed.connect(_clear_selection)
+	finish_button.pressed.connect(_switch_bench_finish)
+	playback_button.pressed.connect(_toggle_sculpture_playback)
+	sculpture_player.play(SCULPTURE_CLIP)
 	_apply_view()
 	_clear_selection()
 	print("BATTLESPACE_SHOWCASE_COURTYARD_READY")
@@ -83,6 +94,25 @@ func _clear_selection() -> void:
 	selection_label.text = "No object selected"
 	selection_cue.visible = false
 	clear_button.disabled = true
+
+
+func _switch_bench_finish() -> void:
+	# Override only these two visual instances, never mutate the shared wood
+	# material or replace the selected prop and its collider.
+	var use_paint := bench_seat.material_override == null
+	bench_seat.material_override = painted_bench_finish if use_paint else null
+	bench_back.material_override = painted_bench_finish if use_paint else null
+	finish_button.text = "Switch bench to wood" if use_paint else "Switch bench to teal"
+
+
+func _toggle_sculpture_playback() -> void:
+	if sculpture_player.is_playing():
+		sculpture_player.pause()
+		playback_button.text = "Play sculpture"
+	else:
+		# Playing the paused clip resumes its local visual pose.
+		sculpture_player.play(SCULPTURE_CLIP)
+		playback_button.text = "Pause sculpture"
 
 
 func _apply_view() -> void:

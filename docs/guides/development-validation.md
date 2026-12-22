@@ -101,10 +101,14 @@ has its own engine-lane behavior check, distinct from the M0 visual-assets
 lane. It instantiates the checked-in viewer and requires both its startup and
 behavior markers with no engine/script errors. The headless test exercises
 programmatic viewport pointer and key events, bounded camera rotation/zoom,
-reset, local picking and the displayed selection/clear state. Missing viewer
-source or check script fails the required engine lane. Local headless behavior
-does not establish an authoritative source integration, visual appearance,
-physical input experience or hardware performance.
+reset, local picking and the displayed selection/clear state. It also operates
+both presentation buttons, verifies the two distinct bench material bindings
+without changing the selected prop or its picking identity, and observes
+multiple sculpture poses, pause/resume and looping without moving the prop
+root or picking shape. Missing viewer source or check script fails the required
+engine lane. Local headless behavior does not establish an authoritative source
+integration, rendered pixel appearance, physical input experience or hardware
+performance.
 
 When extending the product further, add verification of the new behavior to the
 consuming work item's acceptance criteria and establish its actual check and

@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scenes/showcase_courtyard.gd" id="1_viewer"]
 
@@ -29,6 +29,10 @@ roughness = 1.0
 [sub_resource type="StandardMaterial3D" id="Material_wood"]
 albedo_color = Color(0.51, 0.35, 0.24, 1)
 roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_bench_paint"]
+albedo_color = Color(0.12, 0.52, 0.55, 1)
+roughness = 0.82
 
 [sub_resource type="StandardMaterial3D" id="Material_metal"]
 albedo_color = Color(0.23, 0.30, 0.31, 1)
@@ -184,6 +188,28 @@ size = Vector3(1.82, 1.1, 0.9)
 radius = 0.92
 height = 1.0
 
+[sub_resource type="Animation" id="Animation_sculpture_sway"]
+resource_name = "sway"
+length = 4.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Form:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2, 3, 4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.20944, 0.558505, -0.314159), Vector3(0.20944, 1.118505, 0.245841), Vector3(0.20944, 0.558505, -0.314159), Vector3(0.20944, -0.001495, -0.874159), Vector3(0.20944, 0.558505, -0.314159)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_sculpture"]
+_data = {
+&"sway": SubResource("Animation_sculpture_sway")
+}
+
 [sub_resource type="Environment" id="Environment_courtyard"]
 background_mode = 1
 background_color = Color(0.10, 0.15, 0.18, 1)
@@ -205,6 +231,7 @@ corner_radius_bottom_right = 6
 
 [node name="ShowcaseCourtyard" type="Node3D"]
 script = ExtResource("1_viewer")
+painted_bench_finish = SubResource("Material_bench_paint")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_courtyard")
@@ -257,6 +284,11 @@ mesh = SubResource("Mesh_column")
 position = Vector3(0, 1.42, 0)
 mesh = SubResource("Mesh_sculpture")
 rotation_degrees = Vector3(12, 32, -18)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Props/Sculpture"]
+libraries = {
+&"": SubResource("AnimationLibrary_sculpture")
+}
 
 [node name="Planter" type="StaticBody3D" parent="Props"]
 position = Vector3(2.45, 0.04, -1.7)
@@ -421,6 +453,35 @@ theme_override_font_sizes/font_size = 16
 layout_mode = 2
 disabled = true
 text = "Clear selection"
+
+[node name="PresentationPanel" type="PanelContainer" parent="Overlay"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -250.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 98.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="Margin" type="MarginContainer" parent="Overlay/PresentationPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="Overlay/PresentationPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Finish" type="Button" parent="Overlay/PresentationPanel/Margin/Rows"]
+layout_mode = 2
+text = "Switch bench to teal"
+
+[node name="Playback" type="Button" parent="Overlay/PresentationPanel/Margin/Rows"]
+layout_mode = 2
+text = "Pause sculpture"
 
 [node name="Help" type="Label" parent="Overlay"]
 anchor_left = 1.0
