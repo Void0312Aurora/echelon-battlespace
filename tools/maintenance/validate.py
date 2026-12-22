@@ -16,10 +16,29 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 LANES = ("documents", "source", "engine", "visual_assets")
-ASSET_SUFFIXES = {".glb", ".gltf", ".blend", ".png", ".jpg", ".webp", ".svg",
-                  ".wav", ".ogg", ".tscn", ".tres", ".res", ".gdshader"}
-ENGINE_WORKFLOW = ".github/workflows/quality.yml"
-ENGINE_ROUTER = "tools/maintenance/validate.py"
+# These are maintained document and source-only paths, not a general rule
+# that Markdown, Python, or JSON cannot affect the runtime.
+DOCUMENT_PATHS = {
+    "AGENTS.md", "CONTRIBUTING.md", "README.md", "artifacts/README.md",
+    "assets/source/reference_room/README.md", "game/fixtures/reference_room/README.md",
+    "tools/README.md", "tools/art/README.md",
+}
+SOURCE_ONLY_PATHS = {
+    "game/fixtures/reference_room/lamp.presentation-resource.json",
+    "game/fixtures/reference_room/surface_pattern.presentation-resource.json",
+    "tools/art/verify_reference_room_resource.py", "tests/test_reference_room_resource_tool.py",
+    "tools/art/prepare_replay.py", "tools/art/verify_artifacts.py", "tests/test_art_tools.py",
+    "tools/maintenance/check_links.py", "tests/test_document_links.py",
+    # Manual qualification has its own evidence; headless PR smoke is not a
+    # substitute for exercising an affected graphical/export workflow.
+    "tools/maintenance/qualify_desktop.py", "tests/test_desktop_qualification.py",
+    "tools/maintenance/observe_reference_room.py", "tests/test_reference_observation.py",
+    ".github/workflows/desktop-qualification.yml",
+}
+ENGINE_INPUT_SUFFIXES = {
+    ".glb", ".gltf", ".blend", ".png", ".jpg", ".webp", ".svg", ".wav", ".ogg",
+    ".tscn", ".tres", ".res", ".gdshader", ".gd", ".uid", ".import", ".cfg", ".godot",
+}
 MARKER = "BATTLESPACE_FOUNDATION_READY"
 REFERENCE_SCENE = "game/fixtures/reference_room/import_slice.tscn"
 REFERENCE_MARKER = "BATTLESPACE_REFERENCE_IMPORT_READY"
@@ -48,41 +67,35 @@ def changed_paths(base, root=ROOT):
     return [os.fsdecode(path) for path in raw.split(b"\0") if path]
 
 
-def select(paths, root=ROOT):
+def select(paths):
     """No paths means full validation; an empty list means no committed changes."""
     full = paths is None
     paths = paths or []
-    changed = [p for p in paths if not p.lower().endswith(".md")]
-    game = any(p.startswith("game/") for p in changed)
-    fixture = any(
-        p.startswith(("assets/", "fixtures/", "tests/fixtures/")) or
-        (p.startswith("game/") and
-         (p.startswith(("game/assets/", "game/fixtures/")) or
-          Path(p).suffix.lower() in ASSET_SUFFIXES))
-        for p in changed
-    )
-    routing = any(p in {ENGINE_ROUTER, ENGINE_WORKFLOW, "tests/test_validation.py"} or
-                  p.startswith(".github/") for p in changed)
     # Source-link targets may disappear when any kind of path changes.
     docs = full or bool(paths)
-    # Editable Python asset generators have source-test consumers; a changed
-    # generated texture also needs its source/output consistency witness.
-    source = full or any(
-        not p.startswith(("game/", "assets/", "fixtures/"))
-        or (p.startswith("assets/source/") and Path(p).suffix.lower() == ".py")
-        or p == "game/fixtures/reference_room/surface_pattern.png"
-        for p in changed
-    )
-    engine = full or game or fixture or routing
-    project_exists = (root / "game/project.godot").is_file()
-    visual_affected = full or game or fixture or routing
-    # Removing a known fixture is not equivalent to a not-yet-created fixture.
-    reference_affected = any(p.startswith("game/fixtures/reference_room/") for p in changed)
-    reference_exists = any((root / scene).is_file() for scene, _ in REFERENCE_SLICES)
-    visual_status = ("required" if visual_affected and (full or project_exists or game or reference_exists or reference_affected)
-                     else "pending" if visual_affected else "not-applicable")
-    engine_status = ("required" if full or game or (engine and (project_exists or reference_exists or reference_affected)) else
-                     "pending" if engine else "not-applicable")
+    source = engine = full
+    for path in paths:
+        if path in DOCUMENT_PATHS or (
+            path.startswith(("docs/", ".github/")) and Path(path).suffix.lower() == ".md"
+        ):
+            continue
+        if path in SOURCE_ONLY_PATHS:
+            source = True
+            continue
+        # Recognized game inputs must run the actual engine. A generated
+        # surface texture also has a source-side consistency test.
+        if path == "game/fixtures/reference_room/surface_pattern.png":
+            source = engine = True
+        elif path.startswith("game/") and (
+            path == "game/toolchain.json" or Path(path).suffix.lower() in ENGINE_INPUT_SUFFIXES
+        ):
+            engine = True
+        else:
+            # New inputs, editable generators, the router, quality workflow
+            # and unclassified tests may affect more than their own directory.
+            # Do not claim non-applicability without a known boundary.
+            source = engine = True
+    engine_status = "required" if engine else "not-applicable"
     return {
         "documents": ("required" if docs else "not-applicable",
                       "Source Markdown path targets (including removed paths)."),
@@ -91,21 +104,27 @@ def select(paths, root=ROOT):
         "engine": (engine_status,
                    "Pinned engine headless import and startup; export/graphical checks are separate."
                    if engine_status == "required" else
-                   "Waiting for the engine project." if engine_status == "pending" else
                    "No affected engine inputs."),
-        "visual_assets": (visual_status,
+        "visual_assets": (engine_status,
                           "Reference-room import, material binding, animation pose and inspection-control smoke; not graphics acceptance."
-                          if visual_status == "required" else
-                          "The reference fixture is not yet defined." if visual_status == "pending"
+                          if engine_status == "required"
                           else "No affected asset/fixture inputs."),
     }
 
 
 def run(command, root=ROOT, timeout=180):
     print("Running:", subprocess.list2cmdline([str(x) for x in command]), flush=True)
-    completed = subprocess.run(command, cwd=root, stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                               errors="replace", timeout=timeout)
+    try:
+        completed = subprocess.run(command, cwd=root, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                   errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        # TimeoutExpired.output can be bytes even when text=True.
+        if error.output:
+            output = (error.output.decode("utf-8", errors="replace")
+                      if isinstance(error.output, bytes) else error.output)
+            print(output, end="" if output.endswith("\n") else "\n", flush=True)
+        raise
     print(completed.stdout, end="" if completed.stdout.endswith("\n") else "\n", flush=True)
     if completed.returncode:
         raise ValueError(f"Command exited with {completed.returncode}")
@@ -241,8 +260,27 @@ def execute(plan, scope, root, executable=None, download=False):
     return outcome
 
 
+def ci_gate(source_result, engine_scope, linux_result, windows_result):
+    """Require the source job and the exact result of each applicable engine job."""
+    if source_result != "success":
+        raise ValueError(f"Source job must succeed, got {source_result!r}")
+    if engine_scope == "required":
+        expected = "success"
+    elif engine_scope == "not-applicable":
+        expected = "skipped"
+    else:
+        raise ValueError(f"Missing or unexpected engine scope: {engine_scope!r}")
+    for platform_name, result in (("Linux", linux_result), ("Windows", windows_result)):
+        if result != expected:
+            raise ValueError(f"{platform_name} engine job must be {expected} for {engine_scope} scope, got {result!r}")
+    return ("Required source and both engine jobs succeeded." if engine_scope == "required"
+            else "Source job succeeded; both engine jobs not applicable (skipped, not passed).")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ci-gate", nargs=4, metavar=("SOURCE", "ENGINE_SCOPE", "LINUX", "WINDOWS"),
+                        help="Evaluate the separate CI job conclusions instead of running checks")
     parser.add_argument("--base", help="Committed comparison base; omit to validate the full tree")
     parser.add_argument("--scope", choices=("all", "source", "engine"), default="all")
     parser.add_argument("--plan-only", action="store_true", help="Print routing without executing")
@@ -255,6 +293,9 @@ def main():
     if args.godot and args.download_godot:
         parser.error("--godot and --download-godot are mutually exclusive")
     try:
+        if args.ci_gate is not None:
+            print(ci_gate(*args.ci_gate), flush=True)
+            return 0
         paths = changed_paths(args.base) if args.base else None
         plan = select(paths)
         outcome = ({lane: {"status": status, "detail": detail}
@@ -265,9 +306,18 @@ def main():
                           "lanes": outcome}, indent=2))
         if args.github_output:
             with args.github_output.open("a", encoding="utf-8") as output:
-                output.write("engine=" + ("true" if plan["engine"][0] == "required" else "false") + "\n")
+                output.write("engine=" + plan["engine"][0] + "\n")
         if args.summary:
+            commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+            tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, text=True).strip()
             with args.summary.open("a", encoding="utf-8") as summary:
+                summary.write(f"Checkout: `{commit}`; tree: `{tree}`.\n\n")
+                if args.base:
+                    base = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options",
+                                                    args.base + "^{commit}"], cwd=ROOT, text=True).strip()
+                    common = subprocess.check_output(["git", "merge-base", base, "HEAD"],
+                                                     cwd=ROOT, text=True).strip()
+                    summary.write(f"Comparison revision: `{base}`; merge base: `{common}`.\n\n")
                 summary.write("### Validation scope\n\n| Lane | Status | Coverage |\n|---|---|---|\n")
                 for lane, row in outcome.items():
                     summary.write(f"| {lane} | {row['status']} | {row['detail']} |\n")
