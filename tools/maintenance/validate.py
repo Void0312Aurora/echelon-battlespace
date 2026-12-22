@@ -40,6 +40,13 @@ ENGINE_INPUT_SUFFIXES = {
     ".tscn", ".tres", ".res", ".gdshader", ".gd", ".uid", ".import", ".cfg", ".godot",
 }
 MARKER = "BATTLESPACE_FOUNDATION_READY"
+# The local viewer has its own behavior check, independent of the M0 slices.
+VIEWER_SCENE = "game/scenes/showcase_courtyard.tscn"
+VIEWER_CHECK = "game/tests/showcase_courtyard_check.gd"
+VIEWER_MARKERS = (
+    "BATTLESPACE_SHOWCASE_COURTYARD_READY",
+    "BATTLESPACE_SHOWCASE_COURTYARD_CHECK_PASSED",
+)
 REFERENCE_SCENE = "game/fixtures/reference_room/import_slice.tscn"
 REFERENCE_MARKER = "BATTLESPACE_REFERENCE_IMPORT_READY"
 # Real, independently runnable reference scenes; not a generic fixture framework.
@@ -102,7 +109,7 @@ def select(paths):
         "source": ("required" if source else "not-applicable",
                    "Bounded source-only unittest suite; no upstream or research inputs."),
         "engine": (engine_status,
-                   "Pinned engine headless import and startup; export/graphical checks are separate."
+                   "Pinned engine headless import, foundation startup and local viewer behavior; export/graphical checks are separate."
                    if engine_status == "required" else
                    "No affected engine inputs."),
         "visual_assets": (engine_status,
@@ -204,6 +211,14 @@ def check_engine(root, executable=None, download=False, reference=False):
                 raise ValueError("Godot reported an engine or script error")
         if MARKER not in [line.strip() for line in output.splitlines()]:
             raise ValueError("Godot did not emit the foundation startup marker")
+        for path in (VIEWER_SCENE, VIEWER_CHECK):
+            if not (root / path).is_file():
+                raise ValueError(f"Required local viewer input is absent: {path}")
+        output = run(base + ["--script", "res://" + VIEWER_CHECK.removeprefix("game/")], root)
+        if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|SHADER ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
+            raise ValueError("Godot reported a local viewer error")
+        if any(marker not in [line.strip() for line in output.splitlines()] for marker in VIEWER_MARKERS):
+            raise ValueError("Local viewer did not emit its startup and behavior check markers")
         if reference:
             try:
                 for scene, marker in REFERENCE_SLICES:
