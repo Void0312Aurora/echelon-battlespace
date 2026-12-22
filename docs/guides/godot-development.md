@@ -99,21 +99,33 @@ The [native qualification workflow](<../../.github/workflows/desktop-qualificati
 is dispatched explicitly for a reviewed revision, not on every pull request.
 Each native Windows/Linux runner independently obtains the exact official engine
 and standard template archive; the archive is large (about 1.35 GB at 4.8).
-With Python 3.12, the equivalent local command on each native host is:
+With Python 3.12 and Git, run the equivalent local command on each native host
+from a clean committed repository checkout:
 
 ```text
 python -B -X utf8 tools/maintenance/qualify_desktop.py
 python -B -X utf8 tools/maintenance/qualify_desktop.py --templates PATH_TO_OFFICIAL_TPZ
 ```
 
+The script checks that the checkout root has a clean committed Git state
+before acquiring tools. It records the exact source commit and tree and
+rechecks both and cleanliness before reporting export success (and again
+before the combined graphical receipt, if requested). Dirty, uncommitted or
+changed source states cannot qualify a commit. Use a fresh checkout with no
+unreviewed ignored project inputs; Git status intentionally permits ignored
+local outputs and normal import caches. Keep any graphical output directory
+outside the checkout or under ignored `tmp/`. The receipt is a review witness,
+not a claim of bit-identical reproducibility or a hermetic build.
+
 The script uses isolated editor data, verifies archive digest and matching
 template version/members, imports the project, exports the native release
 preset, then runs the exported executable from its isolated directory with
 an explicit headless log and timeout. An existing template archive can avoid
 repeated large downloads; it must still pass digest verification. The workflow
-retains command output, target platform, version, archive and executable
-hashes, native startup marker and exit evidence in the job log. Generated
-binaries and the downloaded editor/templates are not uploaded. The native
+retains command output, source commit/tree and clean state, target platform,
+version, archive and executable hashes, native startup marker and exit evidence
+in the job log. Generated binaries and the downloaded editor/templates are
+not uploaded. The native
 headless check does not observe a graphical window or certify rendering; record
 that separately using the desktop launch instructions above.
 

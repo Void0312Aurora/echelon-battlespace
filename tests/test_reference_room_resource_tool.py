@@ -1,7 +1,9 @@
 """Test only the product wrapper, with a stand-in local EF CLI."""
 
+import hashlib
 import json
 from pathlib import Path
+import platform
 import subprocess
 import sys
 import tempfile
@@ -24,6 +26,23 @@ class ReferenceRoomResourceToolTests(unittest.TestCase):
         (content.parent / "__init__.py").touch()
         (content / "__init__.py").touch()
         self.module = content / "presentation_resource.py"
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", *args], cwd=cwd or self.ef_root, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def commit_stand_in(self):
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("-c", "user.name=Stand-in Test", "-c", "user.email=test@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "Synthetic verifier")
+
+    def fresh_receipt(self):
+        scratch = REPO / "tmp"
+        scratch.mkdir(exist_ok=True)
+        directory = tempfile.TemporaryDirectory(dir=scratch)
+        self.addCleanup(directory.cleanup)
+        return Path(directory.name) / "receipt.json"
 
     def run_tool(self, *args):
         # Deliberately run from outside the product and EF checkout.
@@ -105,6 +124,92 @@ class ReferenceRoomResourceToolTests(unittest.TestCase):
                 self.assertEqual(completed.returncode, 17)
                 self.assertEqual(completed.stdout, "")
                 self.assertEqual(completed.stderr.strip(), "stand-in verification rejected")
+
+    def test_receipt_records_actual_checkout_and_fixed_resource_bytes(self):
+        # This deliberately exercises a synthetic CLI, not the real EF verifier.
+        self.module.write_text("print('stand-in only')\n", encoding="utf-8")
+        self.commit_stand_in()
+        candidates = (("lamp", "lamp.glb", "lamp.presentation-resource.json"),
+                      ("surface-pattern", "surface_pattern.png", "surface_pattern.presentation-resource.json"))
+        for resource, asset, manifest in candidates:
+            with self.subTest(resource=resource):
+                path = self.fresh_receipt()
+                completed = self.run_tool("--ef-root", self.ef_root, "--resource", resource,
+                                          "--receipt", path)
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                self.assertEqual(completed.stdout.strip(), "stand-in only")
+                self.assertEqual(completed.stderr, "")
+                receipt = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(receipt["python_version"], platform.python_version())
+                self.assertEqual(receipt["resource"]["local_id"], resource)
+                self.assertEqual(receipt["resource"]["exact_version"], "1")
+                self.assertEqual(receipt["before"]["ef_checkout"],
+                                 {"commit": self.git("rev-parse", "HEAD"),
+                                  "tree": self.git("rev-parse", "HEAD^{tree}"), "dirty": False})
+                self.assertTrue(receipt["recorded_snapshots_match"])
+                self.assertTrue(receipt["ef_git_clean_before_and_after"])
+                self.assertEqual(receipt["before"], receipt["after"])
+                for field, filename in (("asset", asset), ("descriptor", manifest)):
+                    actual = FIXTURE / filename
+                    self.assertEqual(receipt["before"][field],
+                                     {"path": actual.relative_to(REPO).as_posix(),
+                                      "size_bytes": actual.stat().st_size,
+                                      "sha256": hashlib.sha256(actual.read_bytes()).hexdigest()})
+                self.assertEqual(receipt["verification_exit"], 0)
+                self.assertEqual(receipt["verification_stdout"].strip(), "stand-in only")
+                self.assertEqual(receipt["verification_stderr"], "")
+                self.assertIsNone(receipt["execution_error"])
+                self.assertIsNone(receipt["evidence_error"])
+
+    def test_receipt_retains_dirty_and_failed_verifier_evidence(self):
+        self.module.write_text("print('stand-in baseline')\n", encoding="utf-8")
+        self.commit_stand_in()
+        self.module.write_text("import sys\nprint('stand-in failed', file=sys.stderr)\nsys.exit(17)\n",
+                               encoding="utf-8")
+        path = self.fresh_receipt()
+        completed = self.run_tool("--ef-root", self.ef_root, "--receipt", path)
+        self.assertEqual(completed.returncode, 17)
+        self.assertEqual(completed.stderr.strip(), "stand-in failed")
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        self.assertTrue(receipt["before"]["ef_checkout"]["dirty"])
+        self.assertTrue(receipt["after"]["ef_checkout"]["dirty"])
+        self.assertFalse(receipt["ef_git_clean_before_and_after"])
+        self.assertEqual(receipt["verification_exit"], 17)
+        self.assertEqual(receipt["verification_stderr"].strip(), "stand-in failed")
+
+    def test_receipt_detects_changed_checkout_even_if_verifier_exits_zero(self):
+        self.module.write_text("from pathlib import Path\nPath('new-input.txt').touch()\nprint('stand-in only')\n",
+                               encoding="utf-8")
+        self.commit_stand_in()
+        path = self.fresh_receipt()
+        completed = self.run_tool("--ef-root", self.ef_root, "--receipt", path)
+        self.assertNotEqual(completed.returncode, 0)
+        self.assertIn("identity changed", completed.stderr)
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(receipt["verification_exit"], 0)
+        self.assertFalse(receipt["recorded_snapshots_match"])
+        self.assertFalse(receipt["before"]["ef_checkout"]["dirty"])
+        self.assertTrue(receipt["after"]["ef_checkout"]["dirty"])
+        self.assertFalse(receipt["ef_git_clean_before_and_after"])
+
+    def test_evidence_requires_git_root_and_fresh_local_path(self):
+        self.module.write_text("print('must not run')\n", encoding="utf-8")
+        path = self.fresh_receipt()
+        # Legacy calls are covered above; recording version evidence requires Git.
+        completed = self.run_tool("--ef-root", self.ef_root, "--receipt", path)
+        self.assertNotEqual(completed.returncode, 0)
+        self.assertEqual(completed.stdout, "")
+        self.assertIn("Git checkout", completed.stderr)
+        self.assertFalse(path.exists())
+        self.commit_stand_in()
+        path.write_text("do not overwrite", encoding="utf-8")
+        for output in (path, self.work / "outside.json"):
+            with self.subTest(output=output):
+                completed = self.run_tool("--ef-root", self.ef_root, "--receipt", output)
+                self.assertNotEqual(completed.returncode, 0)
+                self.assertEqual(completed.stdout, "")
+        self.assertEqual(path.read_text(encoding="utf-8"), "do not overwrite")
+        self.assertFalse((self.work / "outside.json").exists())
 
     def test_invalid_or_incomplete_local_checkout(self):
         file_path = self.work / "not-a-directory"

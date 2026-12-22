@@ -7,6 +7,7 @@ import platform
 import re
 import shutil
 import struct
+import subprocess
 import tempfile
 import urllib.request
 import zipfile
@@ -164,7 +165,31 @@ def capture_graphics(command, cwd, output, name, required_markers):
     return receipt
 
 
+def clean_source(root):
+    """Identify the committed native qualification inputs before certifying them."""
+    def git(*args):
+        try:
+            return subprocess.run(["git", *args], cwd=root, check=True,
+                                  capture_output=True, text=True, encoding="utf-8").stdout
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise ValueError("Native qualification requires a committed Git checkout") from exc
+
+    if Path(git("rev-parse", "--show-toplevel").strip()).resolve() != root.resolve():
+        raise ValueError("Native qualification requires the repository checkout root")
+    source = {"source_commit": git("rev-parse", "--verify", "HEAD^{commit}").strip(),
+              "source_tree": git("rev-parse", "--verify", "HEAD^{tree}").strip()}
+    if git("status", "--porcelain=v1", "--untracked-files=all"):
+        raise ValueError("Use a clean committed checkout for native qualification")
+    return source
+
+
+def require_unchanged_source(root, expected):
+    if clean_source(root) != expected:
+        raise ValueError("Source commit or tree changed during native qualification")
+
+
 def qualify(root, archive=None, graphics_output=None):
+    source = clean_source(root)
     target = validate.host_target()
     release, version, pin = template_pin(root, target)
     preset, filename = PRESETS[target]
@@ -204,7 +229,9 @@ def qualify(root, archive=None, graphics_output=None):
         no_engine_errors(output + "\n" + log)
         if validate.MARKER not in [line.strip() for line in log.splitlines()]:
             raise ValueError("Exported executable did not emit the foundation startup marker")
+        require_unchanged_source(root, source)
         result = {
+            **source, "source_dirty": False,
             "target": target, "platform": platform.platform(), "godot_version": version,
             "template_sha256": pin["sha256"], "preset": preset,
             "binary": filename, "binary_bytes": binary.stat().st_size,
@@ -227,6 +254,7 @@ def qualify(root, archive=None, graphics_output=None):
                                  [validate.MARKER, marker])
                 for scene, marker in validate.REFERENCE_SLICES
             ]
+            require_unchanged_source(root, source)
             print(json.dumps(result, indent=2), flush=True)
         return result
 

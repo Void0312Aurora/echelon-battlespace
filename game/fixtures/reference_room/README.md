@@ -118,8 +118,8 @@ From the repository root, with a trusted local Echelon-Forge checkout containing
 the `ef.presentation-resource.v1` verifier:
 
 ```sh
-python tools/art/verify_reference_room_resource.py --ef-root PATH/TO/ECHELON-FORGE
-python tools/art/verify_reference_room_resource.py --ef-root PATH/TO/ECHELON-FORGE --resource surface-pattern
+python -B -X utf8 tools/art/verify_reference_room_resource.py --ef-root PATH/TO/ECHELON-FORGE
+python -B -X utf8 tools/art/verify_reference_room_resource.py --ef-root PATH/TO/ECHELON-FORGE --resource surface-pattern
 ```
 
 The first command selects [the lamp descriptor](<lamp.presentation-resource.json>)
@@ -146,3 +146,45 @@ source availability, licensing clearance or general platform integration.
 Each descriptor's source reference and license are metadata, not a URL to fetch
 or an independent rights determination. Changes to either asset require an
 explicitly reviewed descriptor revision; there is no automatic replacement.
+
+For change review, select the trusted, committed EF Git checkout deliberately
+and preserve the result with the optional evidence flag (use a fresh receipt
+path under `tmp/` for every run):
+
+```sh
+python -B -X utf8 tools/art/verify_reference_room_resource.py --ef-root PATH/TO/ECHELON-FORGE --receipt tmp/lamp-preflight.json
+python -B -X utf8 tools/art/verify_reference_room_resource.py --ef-root PATH/TO/ECHELON-FORGE --resource surface-pattern --receipt tmp/surface-pattern-preflight.json
+```
+
+The added local JSON records expected resource identity and compatibility,
+Python version, actual selected EF commit/tree and Git dirty state, asset and
+descriptor size and byte hashes before and after invocation, original verifier
+exit code, UTF-8 rendering of output/diagnostics and their raw-byte digests.
+Git is needed to record this evidence, not for the legacy direct invocation;
+the existing standard
+streams and verifier exit are still passed through. A changed observed input
+or unavailable post-run identity prevents successful evidence collection even
+if the external verifier exited 0. `recorded_snapshots_match` only compares
+the observed Git commit/tree/dirty flag and resource identities, not the bytes
+of every external input. A dirty
+EF checkout before or after invocation is diagnostic only and must not be
+accepted as formal change-review evidence or qualification of the commit. Git
+status excludes ignored files; use a fresh, trusted checkout without local code or
+other unreviewed inputs for qualification. This record is not attestation of
+an arbitrary checkout's identity, support, or behavior.
+
+For changes to the declared assets, their descriptors, producing sources, or
+their external-tool invocation, require the affected real EF preflight receipt
+from a clean, deliberately selected supported revision in the owning PR.
+Compare its identities to the reviewed files, link the EF owner contract or
+review establishing the selected revision's supported scope, and review the
+actual verification result. The earlier [EF verifier contribution](<https://github.com/Void0312Aurora/Echelon-Forge/pull/617>) and
+[Battlespace lamp](<https://github.com/Void0312Aurora/echelon-battlespace/pull/16>) /
+[texture](<https://github.com/Void0312Aurora/echelon-battlespace/pull/17>) adoption
+provide existing contract and consumption evidence, not blanket approval of
+other revisions. Record any missing real evidence explicitly; wrapper tests
+with a stand-in are not EF verification. Review locally captured output for
+paths and other private material before sharing relevant evidence. Apply the
+[asset-source review](<../../../assets/source/reference_room/README.md#reviewing-source-and-published-asset-changes>)
+and affected import/graphical checks as well. Do not rerun unrelated preflights
+or install EF for unaffected changes.
