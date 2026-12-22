@@ -9,7 +9,7 @@ a source-only clone does not contain the experiment evidence or frozen scripts.
 specialist workflow. Dependencies are existing Python with Pillow for image
 verification; no environment installation is performed here.
 
-For the tracked reference-room lamp, see the separate optional
+For the tracked reference-room lamp and surface-pattern texture, see the separate optional
 [shared-resource preflight](<../../game/fixtures/reference_room/README.md#optional-shared-resource-preflight>)
 using a trusted local EF checkout. It needs only the Python standard library
 and does not require Pillow or ignored experiment artifacts.
