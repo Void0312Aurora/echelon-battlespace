@@ -5,7 +5,8 @@ baseline. E-F is the required platform and EF Kernel is its shared engineering f
 records consumption requirements, documented platform mechanisms and extension
 candidates, capability/support gaps and product-only responsibilities. It does
 not approve a specific external implementation, dependency distribution form
-or completed product integration.
+or completed product integration. The [subsequent scoped M0 qualification](<#subsequent-scoped-m0-qualification>)
+records later product evidence separately.
 
 **Evidence baseline:** E-F main at [`b8628a874a35f5fce4045e2583d34fb3f87eec1c`](https://github.com/Void0312Aurora/Echelon-Forge/tree/b8628a874a35f5fce4045e2583d34fb3f87eec1c),
 inspected and rechecked as current main for the PR #6 review on 2026-12-21. The
@@ -130,7 +131,7 @@ mutable test state. Any actual cross-project qualification is separately scoped.
 | Technical application organization, launch/configuration, ordinary client lifecycle and error handling — Battlespace Application | **Product-specific implementation + ordinary dependency.** Godot's documented node/scene lifecycle [G1] fits generic application organization. Product launch and configuration remain product responsibilities; shared composition needs are evaluated against EF Kernel below. | M0 engine/foundation decision and bounded visual experiment: choose and qualify supported engine build/tooling and application behavior. Product preferences are not technical configuration. |
 | External application-lifecycle and runtime availability — E-F for platform scope; Battlespace for product consumption | **Required platform consumption; support gap.** [E1] documents the existing runtime; [E8] documents common scoped lifecycle facilities, not the product's external application-lifecycle contract. The engine's node lifetime is also distinct. | M0: identify required application-facing scope and distribution-form questions, retain unsupported or unqualified needs as M1/M4 compatibility gates. No concrete integration mechanism is selected by this assessment. |
 | Common composition, references, dependency ordering, diagnostics and scoped engineering lifecycle — EF Kernel for generic semantics; relevant Battlespace owners for product policy | **Platform consumption priority.** E-F is already based on the Kernel; [E8] documents domain-neutral maintained generic facilities and source/build-tree consumption, and [E4] records integrated migration work. Shared reference and dependency needs warrant using matching facilities rather than reproducing generic mechanics. | M0: determine the actual bounded common needs; qualify direct consumption and its supported revision only when required for the selected M0 work. Otherwise record the support/qualification gap and affected later acceptance gate. Direct use is not a blanket requirement for every module. No installed SDK, plugin loader or cross-release ABI is established. Keep generic foundation, application lifecycle and product-specific policy distinct. |
-| Engine/build/extension and export primitives — engine owner; Battlespace chooses and qualifies tooling | **Ordinary external dependency selected in direction, pending qualification.** Godot's native extensions and export tooling [G2, G3] address generic engine extension and packaging needs. They neither replace E-F nor establish platform compatibility. | M0 foundation: qualify and pin the engine/toolchain for the accepted desktop direction. Godot 4.6 documentation bounds version compatibility (older targets generally work on newer minor releases, not conversely; 4.0 is an exception and floating-point precision must match). Export requires templates and can require platform SDKs. Resource archives are not runnable exports. M0 experiment/M4: actual build and export evidence. |
+| Engine/build/extension and export primitives — engine owner; Battlespace chooses and qualifies tooling | **Ordinary external dependency; bounded M0 qualification recorded.** At the M0-B baseline, Godot was selected in direction and pending qualification. Godot's native extensions and export tooling [G2, G3] address generic engine extension and packaging needs. They neither replace E-F nor establish platform compatibility. | M0 foundation: engine/toolchain pinned and bounded desktop qualification accepted (see [subsequent evidence](<#subsequent-scoped-m0-qualification>)). Godot 4.6 investigation documentation bounds version compatibility (older targets generally work on newer minor releases, not conversely; 4.0 is an exception and floating-point precision must match). Export requires templates and can require platform SDKs. Resource archives are not runnable exports. M0 experiment evidence remains bounded; M4 requires actual product build and export qualification. |
 | Distributable E-F platform dependency — E-F release engineering, Battlespace consuming owner | **Platform consumption support gap.** [E6] declares a Python distribution at version 0.2.0 (Python 3.10+) and release policy; reviewed public releases were evidence artifacts, not a verified installed game SDK. [E8] documents Kernel source/build-tree scope, not installed package or ABI support. | M0 foundation: assess available owner evidence on consumption/distribution form and version, document gaps. M1/M4: qualify actual compatibility and distributable product. Package metadata does not prove installability, ABI or platform support. |
 | Routine development/verification — Battlespace engineering | **Existing local tools + ordinary product engineering.** Maintained source-only link and fixture checks [B1] cover bounded documentation/offline validation; stdlib is sufficient for source-only checks, optional Pillow for image checks. E-F release governance [E6] informs product qualification but is not inherited CI or a product environment lock. | M0 development/verification setup: expand checks only for actual needs. Offline checks do not establish an engine build, platform integration or distribution qualification. |
 
@@ -152,10 +153,10 @@ mutable test state. Any actual cross-project qualification is separately scoped.
 
 | Required responsibility and owner | Platform assessment / evidence and rationale | Limits and affected phase |
 | --- | --- | --- |
-| Shared resource identity, compatibility, provenance and governance — external resource owners; Battlespace consumer | **Platform consumption/extension requirement; capability and support gap.** Unified Asset Architecture (UAA) [E7, E9] has an agreed common descriptor/reference direction with domain-specific contracts and scoped G2 mechanical evidence, not a frozen schema, production descriptor, SDK or migration authorization. Common resource governance belongs at the platform boundary. EF Kernel supplies relevant generic facilities [E8], but not a domain-specific asset contract. | M3 gate for claimed shared/UAA compatibility: owner-approved contract and actual qualification. Evaluate existing supported mechanisms before extending; retain shared semantic ownership, not parallel governance. Visual work does not substitute for shared integration. |
+| Shared resource identity, compatibility, provenance and governance — external resource owners; Battlespace consumer | **Platform consumption/extension requirement; broader capability and support gaps remain.** At the M0-B baseline, Unified Asset Architecture (UAA) [E7, E9] had an agreed common descriptor/reference direction with domain-specific contracts and scoped G2 mechanical evidence, not a frozen schema, production descriptor, SDK or migration authorization. The two optional static verification cases in the [subsequent evidence](<#subsequent-scoped-m0-qualification>) do not establish a general product contract. Common resource governance belongs at the platform boundary. EF Kernel supplies relevant generic facilities [E8], but not a domain-specific asset contract. | M3 gate for claimed shared/UAA compatibility: owner-approved contract and actual qualification. Evaluate existing supported mechanisms before extending; retain shared semantic ownership, not parallel governance. Visual work does not substitute for shared integration. |
 | Visual resource interpretation, appearance profiles, asset replacement and product-side validation — Battlespace Assets and content | **Product-specific implementation, with platform contracts and ordinary engine facilities.** Game presentation and visual compatibility are not shared simulation semantics. Engine formats [G5] and local bounded research [B2] are relevant; E-F presentation examples [E3] do not establish a general visual asset SDK. | M1/M3: qualify identity-preserving visual replacement, technical compatibility and supported shared resource references. Keep semantic authority with its platform owner. |
 | Model import and ordinary visual creation workflow — Battlespace asset owner; engine/import-tool owners | **Product-specific workflow + ordinary dependency.** Godot 4.6 importer [G5] documents glTF/GLB; direct `.blend` import needs local Blender (3.0+; 3.5+ recommended). Format support does not establish material/rig/animation compatibility. | M0 visual experiment/M3: select versions and exercise rights-cleared examples. Local research is not an approved distribution set. |
-| Product-side package metadata, construction, discovery, compatibility/conflict policy and diagnostics — Battlespace Assets and content; common foundations and shared semantics — platform owners | **Product-specific rules + platform consumption + ordinary engine facilities.** EF Kernel documents generic reference/dependency facilities [E8]; prioritize those where semantics match. UAA production resource support remains an owner-reviewed gap [E7, E9]; scope genuinely needed shared coverage without treating every local visual resource as a required UAA asset. Godot PCK/ZIP [G6] is an archive mechanism, not a product package governance or trust model. | M3 gate: distinguish product metadata/admission policy from shared resource governance and common mechanics; qualify actual supported dependencies and diagnostic behavior. Archive loading does not admit arbitrary executable content. |
+| Product-side package metadata, construction, discovery, compatibility/conflict policy and diagnostics — Battlespace Assets and content; common foundations and shared semantics — platform owners | **Product-specific rules + platform consumption + ordinary engine facilities.** EF Kernel documents generic reference/dependency facilities [E8]; prioritize those where semantics match. Broader UAA production resource support remains an owner-reviewed gap [E7, E9]; the [subsequent static qualification](<#subsequent-scoped-m0-qualification>) is narrower. Scope genuinely needed shared coverage without treating every local visual resource as a required UAA asset. Godot PCK/ZIP [G6] is an archive mechanism, not a product package governance or trust model. | M3 gate: distinguish product metadata/admission policy from shared resource governance and common mechanics; qualify actual supported dependencies and diagnostic behavior. Archive loading does not admit arbitrary executable content. |
 | External scenario/content facilities and prospective world creation — E-F scenario owner; World Compiler owner unresolved; Battlespace content/creator experience | **Platform consumption candidate and future tool/extension gap.** [E1] documents existing scenario compilation, not a qualified game authoring contract. G3 investigates actual existing owner needs before proposing a separate World Compiler [E9]; no new compiler is a prerequisite for early visual experiments or assumed available. | M3/M4: owner-reviewed external content compatibility where required by product scope; determine prospective tool ownership/support rather than assume availability or duplicate external semantics. |
 
 ## Game product
@@ -214,7 +215,9 @@ candidate engine documentation. It does not prove external behavioral
 compatibility, product build/export, or third-party artifact clearance.
 This assessment alone does not freeze an engine version, dependency form,
 external interface or code layout. Accepted technology and governance directions
-are recorded in the separate product engineering decision.
+are recorded in the separate product engineering decision. The subsequent
+qualified product evidence below is additive to the M0-B investigation; it
+does not refresh every upstream source or close every remaining consuming gap.
 
 M0-A and M0-B were reconciled through the reviewed architecture/assessment
 baseline; retain scope and gap ownership as foundation work advances. An
@@ -229,3 +232,33 @@ qualification evidence before proposing any owner-side implementation work.
 Keep the later phase gates visible; change scope only through the owning review. Any early technical check uses small synthetic, non-combat
 fixtures and states its supported scope. No external implementation has been
 modified.
+
+## Subsequent scoped M0 qualification
+
+M0 closeout was reviewed at Battlespace main
+[`915108a`](https://github.com/Void0312Aurora/echelon-battlespace/tree/915108ab49feea923df087f7b9f68b31f836ed58).
+The following product evidence records the limited qualification achieved after
+M0-B, without representing a new survey of upstream main:
+
+- **Engine/toolchain:** the [Godot development guide](<../guides/godot-development.md>)
+  and [toolchain pin](<../../game/toolchain.json>) identify the actual stock Godot
+  4.8 stable dependency, matching export templates and desktop x86_64 targets.
+  [PR #13](https://github.com/Void0312Aurora/echelon-battlespace/pull/13) records
+  native desktop qualification; M0-D's [graphical evidence](https://github.com/Void0312Aurora/echelon-battlespace/pull/18#issuecomment-7931293614)
+  records bounded source visual feasibility on both Windows and Linux. The
+  [M0-D acceptance](https://github.com/Void0312Aurora/echelon-battlespace/issues/9#issuecomment-7931577505)
+  distinguishes hosted graphical observations from representative hardware
+  performance and physical interaction, which remain follow-up work in
+  [#19](https://github.com/Void0312Aurora/echelon-battlespace/issues/19). These are
+  foundation and fixture receipts, not a full desktop release qualification.
+- **Optional external resource check:** [E-F #617](https://github.com/Void0312Aurora/Echelon-Forge/pull/617)
+  supplied the static verifier consumed in [Battlespace #16](https://github.com/Void0312Aurora/echelon-battlespace/pull/16)
+  and reused for a second fixture input in [#17](https://github.com/Void0312Aurora/echelon-battlespace/pull/17).
+  The [fixture's preflight instructions](<../../game/fixtures/reference_room/README.md#optional-shared-resource-preflight>)
+  own the two actual selections and command prerequisites. Reviewed scope is
+  the source descriptor metadata and exact raw-byte verification of the selected
+  original lamp and texture files; invoking the optional check requires a
+  separately supplied E-F checkout. It is not a runtime or default validation
+  dependency, an engine import or rendering receipt, a rights determination, or
+  general platform/UAA production qualification. The broader M3 consuming gate
+  remains unaffected.

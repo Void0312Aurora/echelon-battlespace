@@ -9,6 +9,7 @@ production asset contract.
 ## Start here
 
 - [Godot development and desktop export](<guides/godot-development.md>) — setup, launch, and export the bounded application foundation.
+- [Development and validation](<guides/development-validation.md>) — local and PR checks, applicable scope and receipts.
 - [Architecture overview](<architecture/overview.md>) — accepted M0 baseline,
   logical responsibilities and decision boundaries, not implemented APIs.
 - [Product engineering baseline](<decisions/product-engineering-baseline.md>) — accepted technology, validation, licensing and quality directions.
@@ -19,7 +20,7 @@ production asset contract.
 - [Art procedures and research](<art/README.md>) — specialized procedure owners and
   dated findings, with their unresolved limitations.
 - [Contribution rules](<../CONTRIBUTING.md>) — documentation placement, lifecycle,
-  language, evidence retention, and publication boundaries.
+  language, review and acceptance, evidence retention, and publication boundaries.
 
 ## General engineering by document type
 
@@ -29,7 +30,7 @@ Types come first and topics second. The current maintained surface is small:
 |---|---|
 | Architecture | [Architecture baseline](<architecture/overview.md>) |
 | Decisions | [Product engineering baseline](<decisions/product-engineering-baseline.md>) |
-| Guides | [Godot development and desktop export](<guides/godot-development.md>) |
+| Guides | [Godot development and desktop export](<guides/godot-development.md>), [Development and validation](<guides/development-validation.md>) |
 | Repository maintenance rules | [Contributing](<../CONTRIBUTING.md>) |
 | Reference / planning status | [Development roadmap](<reference/roadmap.md>), [platform consumption](<reference/external-dependencies.md>) |
 
