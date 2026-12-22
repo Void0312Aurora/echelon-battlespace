@@ -55,13 +55,51 @@ descriptions state the deliverable, exit evidence, and link to the roadmap.
 Keep changing task status and detailed acceptance evidence with the owning
 issue or PR rather than maintaining duplicate checklists in living prose.
 Close a milestone only after its actual agreed outcome and limitations have
-been reviewed. Do not create an artificial date, empty
-milestone, speculative backlog, or permanent work ledger without a product need.
+been reviewed and its execution issues are accounted for. At closeout, reconcile
+the root README status and any materially changed facts in their owning
+reference pages; preserve historical receipts and link the milestone or issue
+for detailed acceptance. Do not create an artificial date, empty milestone,
+speculative backlog, or permanent work ledger without a product need.
 
 Before opening a nontrivial implementation issue, identify its owner, bounded
 scope, dependencies, and observable completion criteria. Record accepted durable
 design decisions in the existing type-first documentation layout; use the
 maintainer's decision process for changed boundaries and external dependencies.
+
+### Review and acceptance
+
+- Use a PR for nontrivial changes. Identify the owning issue or accepted scope,
+  actual change and non-goals, affected contracts/consumers and applicable
+  validation. Link results and state outstanding limits. Keep incomplete work
+  in draft; mark ready only when it has a complete reviewable scope and the
+  required evidence and known review findings are accounted for.
+- Nontrivial implementation, accepted contract, publication-scope and governance
+  changes require independent review, not only the implementer's self-check.
+  Record the reviewer, reviewed revision, findings and their disposition in the
+  PR. Address findings or record the maintainer's explicit disposition before
+  merge. Confirm required applicable checks and the review cover the intended
+  head and its combination with the current target branch. Reassess changed
+  inputs before merging; do not equate a successful earlier run with review of
+  a new tree.
+- Reuse an existing receipt only when its revision, check scope, relevant
+  dependencies, configuration and execution environment are identified and
+  remain applicable to the intended acceptance claim. Compare affected source,
+  inputs and consumers against the tested revision; record the receipt link
+  and why intervening changes do not invalidate it. Recheck affected behavior
+  or obtain missing evidence, not unrelated suites. The
+  [development and validation guide](<docs/guides/development-validation.md>)
+  owns check selection, commands and result interpretation.
+- For issue and milestone acceptance, record the reviewed revision and each
+  criterion's actual disposition with its evidence. Distinguish passed, failed,
+  pending/blocked, skipped, not applicable and explicitly deferred work. No
+  skipped or unavailable required check counts as a pass. Review, merge and
+  acceptance are distinct; a merged PR need not close its parent issue.
+- A change to an agreed acceptance scope requires explicit maintainer approval
+  before closure. Record the original unmet criterion, rationale, limitations
+  and affected downstream gates in its owning issue or milestone. If still
+  required, link a bounded follow-up issue with owner and acceptance criteria;
+  do not erase the original requirement or claim that it was verified. A
+  deferred dependency remains a gate for later claims that rely on it.
 
 ## Evidence and publication
 
@@ -111,8 +149,12 @@ checking imports, CLI use, tests, runbooks, and workflows, and update consumers
 without permanent forwarding wrappers. Keep one-off probes and reports in
 ignored scratch, not the maintained tool tree.
 
-The [tools entry point](<tools/README.md>) owns commands and responsibility routes;
-external Echelon-Forge tools inform these boundaries but are not dependencies.
+The [tools entry point](<tools/README.md>) owns commands and responsibility routes.
+External tool documentation does not by itself introduce a product dependency.
+An explicitly supported optional tool may depend on a separately supplied
+external implementation for that invocation; record the supported scope and
+prerequisites with the consuming tool. Do not silently add it to default
+validation or runtime dependencies.
 
 ## Proportionate validation
 
