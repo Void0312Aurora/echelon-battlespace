@@ -76,20 +76,30 @@ the `ef.presentation-resource.v1` verifier:
 
 ```sh
 python tools/art/verify_reference_room_resource.py --ef-root PATH/TO/ECHELON-FORGE
+python tools/art/verify_reference_room_resource.py --ef-root PATH/TO/ECHELON-FORGE --resource surface-pattern
 ```
 
-This selects only [the lamp descriptor](<lamp.presentation-resource.json>) and
-the existing lamp GLB. The tool invokes the EF verification module with the
-current Python interpreter in the selected checkout. It independently specifies
-the expected declaration key, owner, media type and format version. EF owns
-descriptor validation and exact raw-byte verification; the wrapper passes
-through its JSON receipt or failure diagnostics and exit status. No dependency
-is installed, asset fetched, descriptor path discovered, or GLB imported.
+The first command selects [the lamp descriptor](<lamp.presentation-resource.json>)
+and lamp GLB, preserving the default. The second explicitly selects the
+[surface pattern descriptor](<surface_pattern.presentation-resource.json>) and the
+original [PNG](<surface_pattern.png>) consumed by `material_slice.gd`.
+The product-owned `png-rgb8.v1` compatibility label means the declared RGB
+8-bit PNG input profile; it is not an official PNG standard version or a claim
+that EF decoded the file. The content pin refers to the original PNG bytes,
+not the Godot import cache, shader, or material instance.
+
+The tool invokes the EF verification module with the current Python interpreter
+in the selected checkout. It independently specifies the expected declaration
+key, owner, media type and format version. EF owns descriptor validation and
+exact raw-byte verification; the wrapper passes through its JSON receipt or
+failure diagnostics and exit status. No dependency is installed, asset fetched,
+descriptor path discovered, or image/model imported. Only the two named
+selections are accepted; no arbitrary asset or descriptor paths are supported.
 
 This is an opt-in, static metadata/content check, not a new default M0 validation
 step. The original Godot import/load acceptance above remains separate. A
 successful receipt does not establish renderer compatibility, visual quality,
 source availability, licensing clearance or general platform integration.
-The descriptor's source reference and license are metadata, not a URL to fetch
-or an independent rights determination. Changes to the model require an
+Each descriptor's source reference and license are metadata, not a URL to fetch
+or an independent rights determination. Changes to either asset require an
 explicitly reviewed descriptor revision; there is no automatic replacement.
