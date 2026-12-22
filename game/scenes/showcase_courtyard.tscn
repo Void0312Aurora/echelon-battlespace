@@ -1,0 +1,440 @@
+[gd_scene load_steps=41 format=3]
+
+[ext_resource type="Script" path="res://scenes/showcase_courtyard.gd" id="1_viewer"]
+
+[sub_resource type="StandardMaterial3D" id="Material_edge"]
+albedo_color = Color(0.27, 0.36, 0.40, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_paving"]
+albedo_color = Color(0.78, 0.76, 0.69, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_sand"]
+albedo_color = Color(0.68, 0.64, 0.54, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_green"]
+albedo_color = Color(0.42, 0.57, 0.39, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_stone"]
+albedo_color = Color(0.76, 0.82, 0.80, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_clay"]
+albedo_color = Color(0.81, 0.49, 0.32, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_wood"]
+albedo_color = Color(0.51, 0.35, 0.24, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_metal"]
+albedo_color = Color(0.23, 0.30, 0.31, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_leaves"]
+albedo_color = Color(0.28, 0.54, 0.37, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_lightleaf"]
+albedo_color = Color(0.42, 0.65, 0.40, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_water"]
+albedo_color = Color(0.27, 0.60, 0.64, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_selection"]
+albedo_color = Color(0.16, 0.87, 0.77, 1)
+roughness = 1.0
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="Mesh_edge"]
+size = Vector3(10.6, 0.20, 8.2)
+material = SubResource("Material_edge")
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+size = Vector3(10.2, 0.22, 7.8)
+material = SubResource("Material_paving")
+
+[sub_resource type="BoxMesh" id="Mesh_sand"]
+size = Vector3(3.8, 0.04, 2.8)
+material = SubResource("Material_sand")
+
+[sub_resource type="BoxMesh" id="Mesh_green"]
+size = Vector3(3.8, 0.04, 2.8)
+material = SubResource("Material_green")
+
+[sub_resource type="BoxMesh" id="Mesh_plinth"]
+size = Vector3(1.1, 0.26, 1.1)
+material = SubResource("Material_stone")
+
+[sub_resource type="CylinderMesh" id="Mesh_column"]
+top_radius = 0.38
+bottom_radius = 0.52
+height = 0.65
+radial_segments = 8
+material = SubResource("Material_stone")
+
+[sub_resource type="SphereMesh" id="Mesh_sculpture"]
+radius = 0.53
+height = 1.08
+radial_segments = 6
+rings = 4
+material = SubResource("Material_clay")
+
+[sub_resource type="CylinderMesh" id="Mesh_planter"]
+top_radius = 0.65
+bottom_radius = 0.51
+height = 0.55
+radial_segments = 16
+material = SubResource("Material_clay")
+
+[sub_resource type="CylinderMesh" id="Mesh_soil"]
+top_radius = 0.57
+bottom_radius = 0.57
+height = 0.06
+radial_segments = 16
+material = SubResource("Material_wood")
+
+[sub_resource type="CylinderMesh" id="Mesh_trunk"]
+top_radius = 0.09
+bottom_radius = 0.11
+height = 1.15
+radial_segments = 8
+material = SubResource("Material_wood")
+
+[sub_resource type="SphereMesh" id="Mesh_leaves"]
+radius = 0.64
+height = 1.15
+radial_segments = 9
+rings = 5
+material = SubResource("Material_leaves")
+
+[sub_resource type="SphereMesh" id="Mesh_lightleaf"]
+radius = 0.43
+height = 0.8
+radial_segments = 10
+rings = 5
+material = SubResource("Material_lightleaf")
+
+[sub_resource type="BoxMesh" id="Mesh_seat"]
+size = Vector3(1.8, 0.14, 0.55)
+material = SubResource("Material_wood")
+
+[sub_resource type="BoxMesh" id="Mesh_back"]
+size = Vector3(1.8, 0.38, 0.12)
+material = SubResource("Material_wood")
+
+[sub_resource type="BoxMesh" id="Mesh_leg"]
+size = Vector3(0.14, 0.44, 0.48)
+material = SubResource("Material_metal")
+
+[sub_resource type="BoxMesh" id="Mesh_support"]
+size = Vector3(0.10, 0.6, 0.1)
+material = SubResource("Material_metal")
+
+[sub_resource type="CylinderMesh" id="Mesh_basin"]
+top_radius = 0.9
+bottom_radius = 0.8
+height = 0.35
+radial_segments = 32
+material = SubResource("Material_stone")
+
+[sub_resource type="CylinderMesh" id="Mesh_water"]
+top_radius = 0.78
+bottom_radius = 0.78
+height = 0.035
+radial_segments = 32
+material = SubResource("Material_water")
+
+[sub_resource type="CylinderMesh" id="Mesh_fountain_center"]
+top_radius = 0.22
+bottom_radius = 0.35
+height = 0.48
+radial_segments = 12
+material = SubResource("Material_stone")
+
+[sub_resource type="SphereMesh" id="Mesh_fountain_top"]
+radius = 0.28
+height = 0.38
+radial_segments = 16
+rings = 8
+material = SubResource("Material_water")
+
+[sub_resource type="TorusMesh" id="Mesh_selection"]
+inner_radius = 1.05
+outer_radius = 1.18
+rings = 40
+ring_segments = 8
+material = SubResource("Material_selection")
+
+[sub_resource type="BoxShape3D" id="Shape_sculpture"]
+size = Vector3(1.2, 2.0, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_planter"]
+size = Vector3(1.55, 2.3, 1.55)
+
+[sub_resource type="BoxShape3D" id="Shape_bench"]
+size = Vector3(1.82, 1.1, 0.9)
+
+[sub_resource type="CylinderShape3D" id="Shape_fountain"]
+radius = 0.92
+height = 1.0
+
+[sub_resource type="Environment" id="Environment_courtyard"]
+background_mode = 1
+background_color = Color(0.10, 0.15, 0.18, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.96, 0.98, 1, 1)
+ambient_light_energy = 0.56
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.10, 0.16, 0.20, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.30, 0.39, 0.43, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[node name="ShowcaseCourtyard" type="Node3D"]
+script = ExtResource("1_viewer")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_courtyard")
+
+[node name="Edge" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.32, 0)
+mesh = SubResource("Mesh_edge")
+
+[node name="Paving" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.11, 0)
+mesh = SubResource("Mesh_floor")
+
+[node name="SculptureBed" type="MeshInstance3D" parent="."]
+position = Vector3(-2.45, 0.02, -1.7)
+mesh = SubResource("Mesh_sand")
+
+[node name="PlanterBed" type="MeshInstance3D" parent="."]
+position = Vector3(2.45, 0.02, -1.7)
+mesh = SubResource("Mesh_green")
+
+[node name="BenchBed" type="MeshInstance3D" parent="."]
+position = Vector3(-2.45, 0.02, 1.7)
+mesh = SubResource("Mesh_green")
+
+[node name="FountainBed" type="MeshInstance3D" parent="."]
+position = Vector3(2.45, 0.02, 1.7)
+mesh = SubResource("Mesh_sand")
+
+[node name="Props" type="Node3D" parent="."]
+
+
+[node name="Sculpture" type="StaticBody3D" parent="Props"]
+position = Vector3(-2.45, 0.04, -1.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Pick" type="CollisionShape3D" parent="Props/Sculpture"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Shape_sculpture")
+
+[node name="Plinth" type="MeshInstance3D" parent="Props/Sculpture"]
+position = Vector3(0, 0.13, 0)
+mesh = SubResource("Mesh_plinth")
+
+[node name="Pedestal" type="MeshInstance3D" parent="Props/Sculpture"]
+position = Vector3(0, 0.58, 0)
+mesh = SubResource("Mesh_column")
+
+[node name="Form" type="MeshInstance3D" parent="Props/Sculpture"]
+position = Vector3(0, 1.42, 0)
+mesh = SubResource("Mesh_sculpture")
+rotation_degrees = Vector3(12, 32, -18)
+
+[node name="Planter" type="StaticBody3D" parent="Props"]
+position = Vector3(2.45, 0.04, -1.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Pick" type="CollisionShape3D" parent="Props/Planter"]
+position = Vector3(0, 1.15, 0)
+shape = SubResource("Shape_planter")
+
+[node name="Pot" type="MeshInstance3D" parent="Props/Planter"]
+position = Vector3(0, 0.275, 0)
+mesh = SubResource("Mesh_planter")
+
+[node name="Soil" type="MeshInstance3D" parent="Props/Planter"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("Mesh_soil")
+
+[node name="Trunk" type="MeshInstance3D" parent="Props/Planter"]
+position = Vector3(0, 1.04, 0)
+mesh = SubResource("Mesh_trunk")
+
+[node name="Canopy" type="MeshInstance3D" parent="Props/Planter"]
+position = Vector3(0, 1.72, 0)
+mesh = SubResource("Mesh_leaves")
+
+[node name="CanopyLeft" type="MeshInstance3D" parent="Props/Planter"]
+position = Vector3(-0.35, 1.53, 0.18)
+mesh = SubResource("Mesh_lightleaf")
+
+[node name="CanopyRight" type="MeshInstance3D" parent="Props/Planter"]
+position = Vector3(0.32, 1.82, -0.10)
+mesh = SubResource("Mesh_lightleaf")
+
+[node name="Bench" type="StaticBody3D" parent="Props"]
+position = Vector3(-2.45, 0.04, 1.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Pick" type="CollisionShape3D" parent="Props/Bench"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("Shape_bench")
+
+[node name="Seat" type="MeshInstance3D" parent="Props/Bench"]
+position = Vector3(0, 0.47, 0)
+mesh = SubResource("Mesh_seat")
+
+[node name="Back" type="MeshInstance3D" parent="Props/Bench"]
+position = Vector3(0, 0.84, -0.23)
+mesh = SubResource("Mesh_back")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="Props/Bench"]
+position = Vector3(-0.68, 0.22, 0)
+mesh = SubResource("Mesh_leg")
+
+[node name="LeftBackSupport" type="MeshInstance3D" parent="Props/Bench"]
+position = Vector3(-0.68, 0.58, -0.24)
+mesh = SubResource("Mesh_support")
+
+[node name="RightLeg" type="MeshInstance3D" parent="Props/Bench"]
+position = Vector3(0.68, 0.22, 0)
+mesh = SubResource("Mesh_leg")
+
+[node name="RightBackSupport" type="MeshInstance3D" parent="Props/Bench"]
+position = Vector3(0.68, 0.58, -0.24)
+mesh = SubResource("Mesh_support")
+
+[node name="Fountain" type="StaticBody3D" parent="Props"]
+position = Vector3(2.45, 0.04, 1.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Pick" type="CollisionShape3D" parent="Props/Fountain"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("Shape_fountain")
+
+[node name="Basin" type="MeshInstance3D" parent="Props/Fountain"]
+position = Vector3(0, 0.175, 0)
+mesh = SubResource("Mesh_basin")
+
+[node name="Water" type="MeshInstance3D" parent="Props/Fountain"]
+position = Vector3(0, 0.3575, 0)
+mesh = SubResource("Mesh_water")
+
+[node name="Center" type="MeshInstance3D" parent="Props/Fountain"]
+position = Vector3(0, 0.58, 0)
+mesh = SubResource("Mesh_fountain_center")
+
+[node name="Top" type="MeshInstance3D" parent="Props/Fountain"]
+position = Vector3(0, 0.84, 0)
+mesh = SubResource("Mesh_fountain_top")
+
+[node name="SelectionCue" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("Mesh_selection")
+cast_shadow = 0
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -37, 0)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(6.28, 12.29, 11.81)
+rotation_degrees = Vector3(-42, 28, 0)
+projection = 1
+size = 9.0
+near = 0.1
+far = 60.0
+current = true
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+
+[node name="Heading" type="Label" parent="Overlay"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 285.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 24
+text = "Courtyard preview"
+mouse_filter = 2
+
+[node name="Context" type="Label" parent="Overlay"]
+offset_left = 20.0
+offset_top = 48.0
+offset_right = 285.0
+offset_bottom = 70.0
+theme_override_colors/font_color = Color(0.66, 0.77, 0.79, 1)
+theme_override_font_sizes/font_size = 14
+text = "Local sample"
+mouse_filter = 2
+
+[node name="SelectionPanel" type="PanelContainer" parent="Overlay"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -98.0
+offset_right = 250.0
+offset_bottom = -20.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="Margin" type="MarginContainer" parent="Overlay/SelectionPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="Overlay/SelectionPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Selection" type="Label" parent="Overlay/SelectionPanel/Margin/Rows"]
+layout_mode = 2
+text = "No object selected"
+theme_override_font_sizes/font_size = 16
+
+[node name="Clear" type="Button" parent="Overlay/SelectionPanel/Margin/Rows"]
+layout_mode = 2
+disabled = true
+text = "Clear selection"
+
+[node name="Help" type="Label" parent="Overlay"]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -308.0
+offset_top = -66.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.77, 0.84, 0.85, 1)
+theme_override_font_sizes/font_size = 14
+text = "Click: Select   •   Right drag: Orbit\nWheel: Zoom   •   R: Reset   •   Esc: Clear"
+mouse_filter = 2

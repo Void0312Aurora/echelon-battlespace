@@ -28,7 +28,7 @@ applicable. A plan-only invocation is not test evidence.
 | --- | --- |
 | Documents | Any changed path (a removed reference target can break links); maintained Markdown path check. |
 | Source | Known source-only tools and tests, the two optional reference-room resource descriptors, editable asset generators, the checked-in generated reference texture, and unclassified non-document paths; maintained bounded source-only unit tests, including routing and source/output consistency contracts. No historical local research or upstream suites. |
-| Engine | Recognized Godot project/configuration and runtime inputs, relevant assets/fixtures, quality workflow/router changes, and unclassified non-document paths; actual pinned Godot headless import and foundation startup. |
+| Engine | Recognized Godot project/configuration and runtime inputs, relevant assets/fixtures, quality workflow/router changes, and unclassified non-document paths; actual pinned Godot headless import, foundation startup and independent local viewer behavior check. |
 | Visual assets | Required engine checks also run the four reference-room slice smokes with the same pinned engine; a missing canonical fixture in the established project fails the check; no graphical or performance acceptance. |
 
 Routing uses the actual maintained inputs in the
@@ -70,8 +70,8 @@ and manual dispatches. It compares the PR base SHA with the checked-out merge
 tree; manual runs select the full available set. Its source job always reports
 scope. When required, independent Linux and Windows x86_64 runner jobs fetch
 the exact official pinned stock engine, verify SHA-256, check the engine
-version and require a successful headless import and startup marker without
-engine/script errors. The workflow does not fetch full export templates.
+version and require a successful headless import, foundation startup marker
+and separate viewer behavior markers without engine/script errors. The workflow does not fetch full export templates.
 The stable **Product validation gate** job always evaluates the source job and
 both separately identified platform jobs. A required engine scope needs both
 platform successes; an explicitly not-applicable scope needs both to be skipped.
@@ -96,10 +96,20 @@ failures. For engine failures compare the pinned version, import output,
 startup output and platform. Missing required prerequisites are failures;
 pending reference-scene checks are not acceptance evidence. The current [reference fixture slices](<../../game/fixtures/reference_room/README.md>) check actual import and material binding, AnimationPlayer poses, local inspection signals and their individual startup markers; graphical observations and performance remain separate.
 
-When extending the product beyond the foundation and its four reference slices,
-add verification of the new behavior to the consuming work item's acceptance
-criteria and establish its actual check and affected inputs. The foundation
-markers and an import pass cannot qualify a new product scene by themselves.
+The [local courtyard viewer](<godot-development.md#run-the-local-courtyard-viewer>)
+has its own engine-lane behavior check, distinct from the M0 visual-assets
+lane. It instantiates the checked-in viewer and requires both its startup and
+behavior markers with no engine/script errors. The headless test exercises
+programmatic viewport pointer and key events, bounded camera rotation/zoom,
+reset, local picking and the displayed selection/clear state. Missing viewer
+source or check script fails the required engine lane. Local headless behavior
+does not establish an authoritative source integration, visual appearance,
+physical input experience or hardware performance.
+
+When extending the product further, add verification of the new behavior to the
+consuming work item's acceptance criteria and establish its actual check and
+affected inputs. The foundation markers and an import pass cannot qualify a
+new product scene by themselves.
 
 ## Asset and dependency handling
 

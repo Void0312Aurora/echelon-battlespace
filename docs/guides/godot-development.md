@@ -60,6 +60,50 @@ launch handoff for visual reference work; its meshes are primitive Godot
 resources, and it is intentionally not a full art-validation fixture. Existing
 [repository checks](<../../tools/README.md>) are maintained separately.
 
+## Run the local courtyard viewer
+
+The [courtyard scene](<../../game/scenes/showcase_courtyard.tscn>) is a small
+fictional exhibition of four generic props. It is an independent presentation
+sample, not a replacement for the main scene or the reference-room slices.
+Run it explicitly from the repository root:
+
+```sh
+godot --path game res://scenes/showcase_courtyard.tscn
+```
+
+- Left-click a prop to select it; the selected name and a ground cue identify
+  the local selection. Click empty space, use **Clear selection**, or press
+  **Esc** to clear it.
+- Right-drag horizontally to rotate the fixed-elevation oblique camera
+  (yaw −35° to 65°). Scroll to zoom the orthographic view (size 6.5 to 12.5).
+  **R** restores the starting view (yaw 28°, size 9).
+- The scene contains original, project-owned primitive meshes, materials and
+  layout in its checked-in source. Its visual assets follow the project's CC0
+  scope; GDScript is Apache-2.0. It needs no third-party asset, source-art
+  transfer, external API or separate content package.
+
+For the independent headless behavior check, first import the project with the
+pinned Godot as above, then run:
+
+```sh
+godot --headless --path game --script res://tests/showcase_courtyard_check.gd
+```
+
+Require a successful exit without engine/script errors and both
+`BATTLESPACE_SHOWCASE_COURTYARD_READY` and
+`BATTLESPACE_SHOWCASE_COURTYARD_CHECK_PASSED`. The check loads the actual
+viewer scene, dispatches programmatic viewport events, checks camera bounds
+and reset, and observes local prop picking, selection feedback and clearing.
+It does not observe physical pointer use, graphical pixels or representative
+hardware performance. The [development and validation guide](<development-validation.md>)
+describes how it participates in CI.
+
+The prop layout is local, non-authoritative presentation content. The camera
+and selection controls only change the local view or its feedback; they do not
+operate a world, establish an external consumption contract, verify platform
+integration or implement gameplay. Replaceable representations and animation
+playback in this viewer are not established by this check.
+
 ## Desktop exports
 
 The tracked [export presets](<../../game/export_presets.cfg>) select Linux and

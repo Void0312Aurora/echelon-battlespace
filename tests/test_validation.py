@@ -23,6 +23,12 @@ class ValidationTests(unittest.TestCase):
         path.parent.mkdir(exist_ok=True)
         path.write_text("", encoding="utf-8")
 
+    def viewer(self):
+        for source in (validate.VIEWER_SCENE, validate.VIEWER_CHECK):
+            path = self.root / source
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("", encoding="utf-8")
+
     def states(self, paths):
         return {lane: row[0] for lane, row in validate.select(paths).items()}
 
@@ -120,17 +126,18 @@ class ValidationTests(unittest.TestCase):
 
     def test_each_reference_slice_requires_its_own_marker(self):
         self.project()
+        self.viewer()
         for scene, _ in validate.REFERENCE_SLICES:
             fixture = self.root / scene
             fixture.parent.mkdir(parents=True, exist_ok=True)
             fixture.write_text("", encoding="utf-8")
         pin = ("4.8-stable", "4.8.stable.official.6b1d9928d", {}, set())
         markers = [marker for _, marker in validate.REFERENCE_SLICES]
-        prefix = [pin[1], "import OK", validate.MARKER]
+        prefix = [pin[1], "import OK", validate.MARKER, "\n".join(validate.VIEWER_MARKERS)]
         with patch.object(validate, "engine_pin", return_value=pin), patch.object(validate, "host_target", return_value="linux-x86_64"):
             with patch.object(validate, "run", side_effect=prefix + markers) as runner:
                 self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], "passed")
-                self.assertEqual(runner.call_count, 3 + len(markers))
+                self.assertEqual(runner.call_count, 4 + len(markers))
             for i, marker in enumerate(markers):
                 for bad_output in (validate.MARKER, "ERROR: fixture broken\n" + marker,
                                    "SHADER ERROR: fixture broken\n" + marker):
@@ -173,6 +180,7 @@ class ValidationTests(unittest.TestCase):
 
     def test_headless_requires_exact_version_marker_and_no_runtime_error(self):
         self.project()
+        self.viewer()
         pin = ("4.8-stable", "4.8.stable.official.6b1d9928d", {}, set())
         cases = [
             (["4.7.stable.official.aaaaaaaaa\n"], "version output"),
@@ -185,8 +193,40 @@ class ValidationTests(unittest.TestCase):
                 with self.subTest(error=error), patch.object(validate, "run", side_effect=outputs):
                     with self.assertRaisesRegex(ValueError, error):
                         validate.check_engine(self.root, executable="godot")
-            with patch.object(validate, "run", side_effect=[pin[1], "import OK", validate.MARKER]):
+            with patch.object(validate, "run", side_effect=[
+                    pin[1], "import OK", validate.MARKER, "\n".join(validate.VIEWER_MARKERS)]):
                 validate.check_engine(self.root, executable="godot")
+
+    def test_viewer_inputs_route_to_engine(self):
+        for path in (validate.VIEWER_SCENE, validate.VIEWER_CHECK, "game/scenes/showcase_courtyard.gd"):
+            with self.subTest(path=path):
+                self.assertEqual(self.states([path]),
+                                 {"documents": "required", "source": "not-applicable",
+                                  "engine": "required", "visual_assets": "required"})
+
+    def test_viewer_check_requires_scene_script_and_both_clean_markers(self):
+        self.project()
+        self.viewer()
+        pin = ("4.8-stable", "4.8.stable.official.6b1d9928d", {}, set())
+        prefix = [pin[1], "import OK", validate.MARKER]
+        witness = "\n".join(validate.VIEWER_MARKERS)
+        with patch.object(validate, "engine_pin", return_value=pin), patch.object(validate, "host_target", return_value="linux-x86_64"):
+            with patch.object(validate, "run", side_effect=prefix + [witness]) as runner:
+                validate.check_engine(self.root, executable="godot")
+                self.assertEqual(runner.call_args.args[0][-2:],
+                                 ["--script", "res://" + validate.VIEWER_CHECK.removeprefix("game/")])
+            for bad_output in (validate.MARKER, *validate.VIEWER_MARKERS,
+                               "SCRIPT ERROR: viewer broken\n" + witness,
+                               "\x1b[31mERROR:\x1b[0m viewer broken\n" + witness):
+                with self.subTest(output=bad_output), patch.object(validate, "run", side_effect=prefix + [bad_output]):
+                    with self.assertRaisesRegex(ValueError, "viewer"):
+                        validate.check_engine(self.root, executable="godot")
+            for path in (validate.VIEWER_SCENE, validate.VIEWER_CHECK):
+                (self.root / path).unlink()
+                with patch.object(validate, "run", side_effect=prefix):
+                    with self.assertRaisesRegex(ValueError, "Required local viewer input"):
+                        validate.check_engine(self.root, executable="godot")
+                self.viewer()
 
     def test_ansi_styled_runtime_error_cannot_mask_startup_failure(self):
         self.project()
