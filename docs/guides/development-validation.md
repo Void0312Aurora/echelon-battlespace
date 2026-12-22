@@ -2,8 +2,8 @@
 
 This guide owns how contributors run the initial product validation workflow. See
 the [engineering decisions](<../decisions/product-engineering-baseline.md>) for
-licensing scope and phase limits, and the [maintenance rules](<../../CONTRIBUTING.md>)
-for publication and validation policy.
+licensing scope and phase limits, and the [review and acceptance rules](<../../CONTRIBUTING.md#review-and-acceptance>)
+for review, receipt reuse, and acceptance policy.
 
 ## Local checks
 
@@ -17,30 +17,50 @@ python -B -X utf8 tools/maintenance/validate.py --base origin/main
 
 No base means full available validation. `--base` compares **committed HEAD**
 against its merge base with the supplied revision; it does not inspect
-uncommitted changes. Use the full command before committing. It includes
-deleted/renamed source paths (treated as deletion and addition). The same router
-is used in the PR workflow. It reports the lane and scope before interpreting
-pass, failure, pending or not applicable.
+uncommitted changes. Before committing, exercise the affected lower-level
+checks or run the full command when their scope is uncertain; after committing,
+use the same comparison as CI. Comparison includes deleted/renamed source paths
+(treated as deletion and addition). The same router is used in the PR workflow.
+It reports the lane and scope before interpreting pass, failure, pending or not
+applicable. A plan-only invocation is not test evidence.
 
 | Lane | Selection and evidence |
 | --- | --- |
 | Documents | Any changed path (a removed reference target can break links); maintained Markdown path check. |
-| Source | Non-document changes outside engine or production asset trees, editable Python asset generators, and the checked-in generated reference texture; maintained bounded source-only unit tests, including routing and source/output consistency contracts. No historical local research or upstream suites. |
-| Engine | Game project/configuration, relevant assets/fixtures or CI/router changes; actual pinned Godot headless import and foundation startup, once the project exists. |
-| Visual assets | Game project, asset/fixture and validation workflow changes run the reference-room slice smoke with the same pinned engine; a missing canonical fixture in the established project fails the check; no graphical or performance acceptance. |
+| Source | Known source-only tools and tests, the two optional reference-room resource descriptors, editable asset generators, the checked-in generated reference texture, and unclassified non-document paths; maintained bounded source-only unit tests, including routing and source/output consistency contracts. No historical local research or upstream suites. |
+| Engine | Recognized Godot project/configuration and runtime inputs, relevant assets/fixtures, quality workflow/router changes, and unclassified non-document paths; actual pinned Godot headless import and foundation startup. |
+| Visual assets | Required engine checks also run the four reference-room slice smokes with the same pinned engine; a missing canonical fixture in the established project fails the check; no graphical or performance acceptance. |
+
+Routing uses the actual maintained inputs in the
+[validation entry point](<../../tools/maintenance/validate.py>). Maintained
+documentation and Markdown under `docs/` and `.github/` need only document
+checks; other paths are not exempt by their suffix alone. Source-only exclusions
+from engine validation are explicit: offline tools, the two named optional
+resource descriptors and wrapper/test, and manual desktop qualification tools
+and workflow. The two resource descriptors are static preflight inputs, not
+Godot runtime inputs. Stand-in wrapper tests do not verify the actual descriptor
+contract. For changes affecting manual qualification behavior, review must
+identify the targeted graphical/export evidence required and whether it was
+obtained; source-only tests are not a substitute.
+
+Unknown non-document paths conservatively require source and engine checks.
+Recognized Godot inputs require the engine checks; add source checks where there
+is a real source/output or other source-side consumer. Deletions and renames
+have the same impact rules as additions. Change routing with corresponding
+tests when actual dependencies change; do not broaden a source-only exemption
+to a whole new input class based on filename similarity alone.
 
 The initial source suite uses stdlib fixtures. Optional PNG integration tests
 report a skip when Pillow is not installed; that invocation does not qualify
 full image integration. The source check does not validate Markdown anchors,
 remote links or technical claims. See [maintained tools](<../../tools/README.md>).
 
-When the project exists, use the actual pinned Godot executable (local PATH or
+When an engine check is required, use the actual pinned Godot executable (local PATH or
 `--godot PATH`), or opt into `--download-godot` for the official binary, verified
 against the project's toolchain file. The default command does not download
 anything. If an affected engine/project check cannot run, it fails rather than
-silently passing. While the first engine project is still absent, a
-workflow-only change records the lane as pending. Source-only checks can be run
-with `--scope source` and engine-only checks with `--scope engine`; each reports
+silently passing, including missing engine inputs after M0. Source-only checks
+can be run with `--scope source` and engine-only checks with `--scope engine`; each reports
 required checks outside its invocation separately.
 
 ## PR checks and receipts
@@ -52,6 +72,18 @@ scope. When required, independent Linux and Windows x86_64 runner jobs fetch
 the exact official pinned stock engine, verify SHA-256, check the engine
 version and require a successful headless import and startup marker without
 engine/script errors. The workflow does not fetch full export templates.
+The stable **Product validation gate** job always evaluates the source job and
+both separately identified platform jobs. A required engine scope needs both
+platform successes; an explicitly not-applicable scope needs both to be skipped.
+A failed or cancelled source/platform job, unexpected skip, or missing scope
+does not pass the gate. Not-applicable engine checks are not engine successes.
+The scope summaries record the actual checked-out commit, tree, and supplied
+comparison revision and merge base when applicable. Verify both the required
+and not-applicable routes in real hosted CI before making the gate a required
+branch check. The gate summarizes engineering checks only, not independent
+review, external contract, graphical or manual qualification, or issue/milestone
+acceptance.
+
 Graphical rendering, desktop export/launch and visual quality and performance
 remain separately qualified work. Do not treat a skipped job as
 an engine pass, nor a successful headless test as a graphical or export pass.
@@ -63,6 +95,11 @@ Use the local command with the same comparison base to investigate source
 failures. For engine failures compare the pinned version, import output,
 startup output and platform. Missing required prerequisites are failures;
 pending reference-scene checks are not acceptance evidence. The current [reference fixture slices](<../../game/fixtures/reference_room/README.md>) check actual import and material binding, AnimationPlayer poses, local inspection signals and their individual startup markers; graphical observations and performance remain separate.
+
+When extending the product beyond the foundation and its four reference slices,
+add verification of the new behavior to the consuming work item's acceptance
+criteria and establish its actual check and affected inputs. The foundation
+markers and an import pass cannot qualify a new product scene by themselves.
 
 ## Asset and dependency handling
 

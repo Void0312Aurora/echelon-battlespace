@@ -1,7 +1,10 @@
 """Change routing, Git comparison and validation outcome contracts."""
+from contextlib import redirect_stdout, redirect_stderr
+import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -21,26 +24,54 @@ class ValidationTests(unittest.TestCase):
         path.write_text("", encoding="utf-8")
 
     def states(self, paths):
-        return {lane: row[0] for lane, row in validate.select(paths, self.root).items()}
+        return {lane: row[0] for lane, row in validate.select(paths).items()}
 
     def test_docs_only_does_not_require_source_or_engine(self):
-        self.project()
-        self.assertEqual(self.states(["README.md", "docs/architecture/overview.md"]),
+        self.assertEqual(self.states(["README.md", "docs/architecture/overview.md",
+                                      "game/fixtures/reference_room/README.md",
+                                      ".github/pull_request_template.md"]),
                          {"documents": "required", "source": "not-applicable",
                           "engine": "not-applicable", "visual_assets": "not-applicable"})
 
-    def test_source_changes_without_project_and_engine_inputs(self):
+    def test_known_offline_source_changes_do_not_require_engine(self):
         self.assertEqual(self.states(["tools/art/prepare_replay.py"]),
                          {"documents": "required", "source": "required",
                           "engine": "not-applicable", "visual_assets": "not-applicable"})
-        initial = self.states([".github/workflows/quality.yml"])
-        self.assertEqual(initial["source"], "required")
-        self.assertEqual(initial["engine"], "pending")
-        self.project()
-        self.assertEqual(self.states([".github/workflows/quality.yml"])["engine"], "required")
+        self.assertEqual(self.states([".github/workflows/desktop-qualification.yml",
+                                      "tools/maintenance/observe_reference_room.py"]),
+                         {"documents": "required", "source": "required",
+                          "engine": "not-applicable", "visual_assets": "not-applicable"})
+
+    def test_known_optional_resource_metadata_and_wrapper_are_not_engine_inputs(self):
+        paths = [
+            "game/fixtures/reference_room/lamp.presentation-resource.json",
+            "game/fixtures/reference_room/surface_pattern.presentation-resource.json",
+            "tools/art/verify_reference_room_resource.py",
+            "tests/test_reference_room_resource_tool.py",
+        ]
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertEqual(self.states([path]),
+                                 {"documents": "required", "source": "required",
+                                  "engine": "not-applicable", "visual_assets": "not-applicable"})
+        self.assertEqual(self.states(paths + ["game/fixtures/reference_room/lamp.glb"]),
+                         {lane: "required" for lane in validate.LANES})
+
+    def test_unknown_paths_and_quality_changes_are_conservative(self):
+        for path in ("scripts/new_tool.py", "tools/art/new_tool.py", "game/new_tool.py",
+                     "game/fixtures/new.presentation-resource.json", "game/data/new.json",
+                     "game/new_runtime_input.md", "tests/test_new_consumer.py",
+                     ".github/workflows/new.yml", ".github/workflows/quality.yml",
+                     "tools/maintenance/validate.py", "tests/test_validation.py"):
+            with self.subTest(path=path):
+                self.assertEqual(self.states([path]), {lane: "required" for lane in validate.LANES})
+        # After M0, a workflow-only engine requirement is not an unavailable
+        # project exception: absent required inputs fail like other engine changes.
+        outcome = validate.execute(validate.select([".github/workflows/quality.yml"]),
+                                   "engine", self.root)
+        self.assertEqual(outcome["engine"]["status"], "failed")
 
     def test_engine_and_fixture_route_when_shared_project_inputs_change(self):
-        self.project()
         self.assertEqual(self.states(["game/project.godot", "game/export_presets.cfg"]),
                          {"documents": "required", "source": "not-applicable",
                           "engine": "required", "visual_assets": "required"})
@@ -51,8 +82,8 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(self.states(["game/toolchain.json"])["visual_assets"], "required")
 
     def test_reference_texture_source_and_output_route_to_source_tests(self):
-        self.project()
         for path in ("assets/source/reference_room/build_surface_pattern.py",
+                     "assets/source/reference_room/build_lamp.py",
                      "game/fixtures/reference_room/surface_pattern.png"):
             with self.subTest(path=path):
                 self.assertEqual(self.states([path]),
@@ -64,7 +95,7 @@ class ValidationTests(unittest.TestCase):
     def test_deleted_engine_project_does_not_silently_skip(self):
         result = self.states(["game/project.godot"])
         self.assertEqual(result["engine"], "required")
-        outcome = validate.execute(validate.select(["game/project.godot"], self.root),
+        outcome = validate.execute(validate.select(["game/project.godot"]),
                                    "engine", self.root)
         self.assertEqual(outcome["engine"]["status"], "failed")
 
@@ -74,7 +105,7 @@ class ValidationTests(unittest.TestCase):
         fixture.parent.mkdir(parents=True)
         fixture.write_text("", encoding="utf-8")
         paths = [validate.REFERENCE_SCENE]
-        plan = validate.select(paths, self.root)
+        plan = validate.select(paths)
         self.assertEqual(plan["visual_assets"][0], "required")
         with patch.object(validate, "check_engine", return_value=("passed", "fixture marker")):
             outcome = validate.execute(plan, "engine", self.root)
@@ -84,8 +115,8 @@ class ValidationTests(unittest.TestCase):
         with patch.object(validate, "check_engine", return_value=("failed", "fixture error")):
             self.assertEqual(validate.execute(plan, "engine", self.root)["visual_assets"]["status"], "failed")
         fixture.unlink()
-        self.assertEqual(validate.select(paths, self.root)["visual_assets"][0], "required")
-        self.assertEqual(validate.select(None, self.root)["visual_assets"][0], "required")
+        self.assertEqual(validate.select(paths)["visual_assets"][0], "required")
+        self.assertEqual(validate.select(None)["visual_assets"][0], "required")
 
     def test_each_reference_slice_requires_its_own_marker(self):
         self.project()
@@ -113,7 +144,7 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(self.states(None)["source"], "required")
         self.assertEqual(self.states(None)["engine"], "required")
         self.assertEqual(self.states(None)["visual_assets"], "required")
-        self.assertEqual(validate.execute(validate.select(None, self.root), "engine", self.root)["engine"]["status"], "failed")
+        self.assertEqual(validate.execute(validate.select(None), "engine", self.root)["engine"]["status"], "failed")
         self.assertTrue(all(state == "not-applicable" for state in self.states([]).values()))
 
     def test_change_routing_uses_merge_base_and_detects_rename(self):
@@ -133,7 +164,7 @@ class ValidationTests(unittest.TestCase):
                          {"old path.md", "new path.md"})
 
     def test_required_command_failures_are_not_passed(self):
-        plan = validate.select(["README.md"], self.root)
+        plan = validate.select(["README.md"])
         with patch.object(validate, "run", side_effect=ValueError("failed fixture command")):
             self.assertEqual(validate.execute(plan, "all", self.root)["documents"]["status"],
                              "failed")
@@ -165,6 +196,57 @@ class ValidationTests(unittest.TestCase):
             with patch.object(validate, "run", side_effect=[pin[1], "import OK", output]):
                 with self.assertRaisesRegex(ValueError, "reported an engine"):
                     validate.check_engine(self.root, executable="godot")
+
+    def test_ci_gate_requires_exact_results_for_both_platforms(self):
+        self.assertIn("succeeded", validate.ci_gate("success", "required", "success", "success"))
+        self.assertIn("skipped, not passed",
+                      validate.ci_gate("success", "not-applicable", "skipped", "skipped"))
+        results = ("success", "failure", "cancelled", "skipped", "")
+        for scope, expected in (("required", "success"), ("not-applicable", "skipped")):
+            for linux in results:
+                for windows in results:
+                    if linux == windows == expected:
+                        continue
+                    with self.subTest(scope=scope, linux=linux, windows=windows):
+                        with self.assertRaises(ValueError):
+                            validate.ci_gate("success", scope, linux, windows)
+
+    def test_ci_gate_rejects_unsuccessful_source_or_unknown_scope(self):
+        for result in ("failure", "cancelled", "skipped", ""):
+            with self.subTest(result=result), self.assertRaises(ValueError):
+                validate.ci_gate(result, "not-applicable", "skipped", "skipped")
+        for scope in ("pending", "true", "false", "", "unexpected"):
+            with self.subTest(scope=scope), self.assertRaises(ValueError):
+                validate.ci_gate("success", scope, "skipped", "skipped")
+
+    def test_ci_gate_cli_exit_and_scope_output(self):
+        for scope, linux, windows, expected in (
+            ("required", "success", "success", 0),
+            ("not-applicable", "skipped", "skipped", 0),
+            ("required", "success", "skipped", 1),
+            ("not-applicable", "skipped", "cancelled", 1),
+        ):
+            with self.subTest(scope=scope, linux=linux, windows=windows):
+                argv = ["validate.py", "--ci-gate", "success", scope, linux, windows]
+                with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                    self.assertEqual(validate.main(), expected)
+        for paths, scope in ((["README.md"], "not-applicable"), (["game/project.godot"], "required")):
+            with self.subTest(paths=paths):
+                output = self.root / "github-output"
+                output.unlink(missing_ok=True)
+                argv = ["validate.py", "--base", "HEAD", "--plan-only", "--github-output", str(output)]
+                with patch.object(sys, "argv", argv), patch.object(validate, "changed_paths", return_value=paths), redirect_stdout(io.StringIO()):
+                    self.assertEqual(validate.main(), 0)
+                self.assertEqual(output.read_text(encoding="utf-8"), "engine=" + scope + "\n")
+
+    def test_timeout_preserves_partial_command_diagnostics(self):
+        for output in (b"partial output", "partial output\n"):
+            error = subprocess.TimeoutExpired(["fixture"], 1, output=output)
+            stdout = io.StringIO()
+            with self.subTest(output=output), patch.object(validate.subprocess, "run", side_effect=error), redirect_stdout(stdout):
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    validate.run(["fixture"], self.root, timeout=1)
+            self.assertIn("partial output\n", stdout.getvalue())
 
     def test_pin_rejects_unsafe_or_mismatched_binary(self):
         self.project()
