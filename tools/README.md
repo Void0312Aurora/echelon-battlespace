@@ -6,7 +6,8 @@ do not create a second runtime or a generic validation framework here. The
 [maintenance rules](<../CONTRIBUTING.md#tool-design-and-maintenance>) govern changes.
 
 - [Art](<art/README.md>): selected local experiment verification and isolated
-  community-model replay preparation. These tasks need ignored local evidence.
+  community-model replay preparation (using ignored local evidence), and the
+  optional reference-room resource preflight.
 - [Development and validation guide](<../docs/guides/development-validation.md>): change-impact routing, local and PR checks, scope and asset/dependency handling.
 - [Validation entry point](<maintenance/validate.py>): run the affected maintained checks and report pending or inapplicable lanes.
 - [Markdown path check](<maintenance/check_links.py>): standard-library-only

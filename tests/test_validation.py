@@ -50,6 +50,17 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(self.states(["game/scenes/foundation_room.gd"])["visual_assets"], "required")
         self.assertEqual(self.states(["game/toolchain.json"])["visual_assets"], "required")
 
+    def test_reference_texture_source_and_output_route_to_source_tests(self):
+        self.project()
+        for path in ("assets/source/reference_room/build_surface_pattern.py",
+                     "game/fixtures/reference_room/surface_pattern.png"):
+            with self.subTest(path=path):
+                self.assertEqual(self.states([path]),
+                                 {"documents": "required", "source": "required",
+                                  "engine": "required", "visual_assets": "required"})
+        self.assertEqual(self.states(["game/fixtures/reference_room/lamp.glb"])["source"],
+                         "not-applicable")
+
     def test_deleted_engine_project_does_not_silently_skip(self):
         result = self.states(["game/project.godot"])
         self.assertEqual(result["engine"], "required")

@@ -2,12 +2,17 @@
 
 These tools read existing local evidence or prepare a fresh workspace. They do
 not download models, call image APIs, use SSH, start services, or run Blender.
-They require the relevant local artifact files, which Git deliberately excludes;
+The experiment tools require the relevant local artifact files, which Git deliberately excludes;
 a source-only clone does not contain the experiment evidence or frozen scripts.
 [Contribution rules](<../../CONTRIBUTING.md>) own documentation/publication policy;
 [fixed-mesh capture guidance](<../../docs/art/fixed-mesh-multiview.md>) owns the
 specialist workflow. Dependencies are existing Python with Pillow for image
 verification; no environment installation is performed here.
+
+For the tracked reference-room lamp, see the separate optional
+[shared-resource preflight](<../../game/fixtures/reference_room/README.md#optional-shared-resource-preflight>)
+using a trusted local EF checkout. It needs only the Python standard library
+and does not require Pillow or ignored experiment artifacts.
 
 ## Verify existing results
 

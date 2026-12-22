@@ -10,6 +10,7 @@ import struct
 import tempfile
 import urllib.request
 import zipfile
+import zlib
 
 if __package__:
     from . import validate
@@ -83,6 +84,40 @@ def no_engine_errors(output):
 GRAPHICS_MARKER = "BATTLESPACE_GRAPHICS_FRAME_CAPTURED"
 
 
+def png_frame_dimensions(data):
+    """Validate the bounded receipt's PNG chunk structure and CRCs, not pixel quality."""
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("Missing valid PNG frame signature")
+    offset = 8
+    dimensions = None
+    image_bytes = 0
+    while offset < len(data):
+        if len(data) - offset < 12:
+            break
+        length = struct.unpack_from(">I", data, offset)[0]
+        end = offset + length + 12
+        if end > len(data):
+            break
+        kind = data[offset + 4:offset + 8]
+        payload = data[offset + 8:end - 4]
+        if zlib.crc32(kind + payload) != struct.unpack_from(">I", data, end - 4)[0]:
+            raise ValueError("PNG frame chunk CRC mismatch")
+        if offset == 8:
+            if kind != b"IHDR" or length != 13:
+                raise ValueError("PNG frame must start with IHDR")
+            dimensions = struct.unpack_from(">II", payload)
+        elif kind == b"IHDR":
+            raise ValueError("PNG frame has duplicate IHDR")
+        if kind == b"IDAT":
+            image_bytes += length
+        if kind == b"IEND":
+            if length == 0 and end == len(data) and image_bytes and dimensions:
+                return dimensions
+            break
+        offset = end
+    raise ValueError("Missing complete PNG frame chunk structure")
+
+
 def verify_graphical_receipt(log, image, required_markers):
     no_engine_errors(log)
     lines = [line.strip() for line in log.splitlines()]
@@ -103,11 +138,7 @@ def verify_graphical_receipt(log, image, required_markers):
         raise ValueError("Missing non-headless display backend receipt")
     if metadata.get("renderer") != "gl_compatibility" or not metadata.get("adapter"):
         raise ValueError("Missing pinned renderer and adapter receipt")
-    data = image.read_bytes()
-    if (len(data) < 45 or data[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
-            or not data.endswith(b"\x00\x00\x00\x00IEND\xaeB`\x82")):
-        raise ValueError("Missing complete PNG frame receipt")
-    width, height = struct.unpack(">II", data[16:24])
+    width, height = png_frame_dimensions(image.read_bytes())
     if width < 32 or height < 32 or (width, height) != (metadata.get("width"), metadata.get("height")):
         raise ValueError("PNG frame dimensions disagree with renderer receipt")
     return metadata

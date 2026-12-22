@@ -65,8 +65,14 @@ def select(paths, root=ROOT):
                   p.startswith(".github/") for p in changed)
     # Source-link targets may disappear when any kind of path changes.
     docs = full or bool(paths)
-    source = full or any(not p.startswith(("game/", "assets/", "fixtures/"))
-                         for p in changed)
+    # Editable Python asset generators have source-test consumers; a changed
+    # generated texture also needs its source/output consistency witness.
+    source = full or any(
+        not p.startswith(("game/", "assets/", "fixtures/"))
+        or (p.startswith("assets/source/") and Path(p).suffix.lower() == ".py")
+        or p == "game/fixtures/reference_room/surface_pattern.png"
+        for p in changed
+    )
     engine = full or game or fixture or routing
     project_exists = (root / "game/project.godot").is_file()
     visual_affected = full or game or fixture or routing

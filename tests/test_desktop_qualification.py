@@ -56,6 +56,31 @@ class DesktopQualificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing or duplicated"):
             desktop.install_templates(archive, digest, "4.8.stable", target, self.root)
 
+    def test_reference_texture_matches_editable_source(self):
+        # Compare decoded scanline bytes, not the specific zlib compression
+        # stream (which is not a portable content identity across zlib builds).
+        import struct
+        import zlib
+
+        def content(png):
+            offset = 8
+            self.assertEqual(png[:offset], b"\x89PNG\r\n\x1a\n")
+            header = None
+            compressed = bytearray()
+            while offset < len(png):
+                length = struct.unpack_from(">I", png, offset)[0]
+                kind = png[offset+4:offset+8]
+                data = png[offset+8:offset+8+length]
+                if kind == b"IHDR":
+                    header = data
+                elif kind == b"IDAT":
+                    compressed.extend(data)
+                offset += 12 + length
+            return header, zlib.decompress(compressed)
+
+        tracked = validate.ROOT / "game/fixtures/reference_room/surface_pattern.png"
+        self.assertEqual(content(tracked.read_bytes()), content(build()))
+
     def test_ansi_errors_are_not_success(self):
         with self.assertRaises(ValueError):
             desktop.no_engine_errors("\x1b[91mERROR:\x1b[0m Broken")
@@ -84,6 +109,17 @@ class DesktopQualificationTests(unittest.TestCase):
         image.write_bytes(b"not a PNG")
         with self.assertRaisesRegex(ValueError, "PNG frame"):
             desktop.verify_graphical_receipt(log(metadata), image, [validate.MARKER])
+
+    def test_graphical_png_structure_rejects_truncation_and_crc_damage(self):
+        png = build()
+        self.assertEqual(desktop.png_frame_dimensions(png), (32, 32))
+        # A plausible header/trailer without an IDAT used to pass.
+        for damaged in (png[:33] + png[-12:],
+                        png[:45] + png[-12:],
+                        png[:42] + bytes([png[42] ^ 1]) + png[43:],
+                        png + b"trailing"):
+            with self.subTest(damaged=damaged), self.assertRaisesRegex(ValueError, "PNG frame"):
+                desktop.png_frame_dimensions(damaged)
 
     def test_editor_zip_digest_and_members(self):
         archive = self.root / "editor.zip"
