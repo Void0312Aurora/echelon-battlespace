@@ -30,3 +30,17 @@ manifest, ZIP, CLI, and source-link contracts use only the standard library.
 
 The link checker covers inline Markdown path targets, not anchors, HTTP URLs, or
 technical correctness. It is not an architecture, naming, or prose-content gate.
+
+For the courtyard's appearance and animation poses only, dispatch
+[desktop qualification](<../.github/workflows/desktop-qualification.yml>) with
+`courtyard: true` (the native-export and reference-room jobs are skipped), or run
+on a graphical display with the pinned editor:
+
+```powershell
+python -B -X utf8 tools/maintenance/observe_courtyard.py --output <new ignored or external directory>
+```
+
+The tool records four original viewport PNGs, actual display/renderer information,
+source commit/tree, and phase/material receipts. Its scripted controls and hidden
+overlay isolate the visual changes; it does not qualify representative hardware,
+performance, or physical interaction (#19).

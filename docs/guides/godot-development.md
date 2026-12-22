@@ -77,10 +77,20 @@ godot --path game res://scenes/showcase_courtyard.tscn
 - Right-drag horizontally to rotate the fixed-elevation oblique camera
   (yaw −35° to 65°). Scroll to zoom the orthographic view (size 6.5 to 12.5).
   **R** restores the starting view (yaw 28°, size 9).
+- Use **Switch bench to teal** / **Switch bench to wood** to alternate the
+  seat and back finish of the same bench. Its name, location, picking shape
+  and selection remain unchanged.
+- The decorative sculpture starts a four-second repeating sway of its visible
+  form. Use **Pause sculpture** / **Play sculpture** to hold or resume that
+  pose; the sculpture root and picking shape remain stationary. **R** resets
+  only the camera.
 - The scene contains original, project-owned primitive meshes, materials and
-  layout in its checked-in source. Its visual assets follow the project's CC0
-  scope; GDScript is Apache-2.0. It needs no third-party asset, source-art
-  transfer, external API or separate content package.
+  layout in its checked-in source. The teal finish and `sway` animation are
+  authored directly in `showcase_courtyard.tscn` (the tracked scene is both
+  their editable source and runtime input). They follow the project's accepted
+  CC0 visual-asset scope; GDScript is Apache-2.0. No external art, separate
+  generated output, additional asset descriptor or platform resource is
+  consumed. The M0 lamp and texture inputs remain unchanged.
 
 For the independent headless behavior check, first import the project with the
 pinned Godot as above, then run:
@@ -94,15 +104,19 @@ Require a successful exit without engine/script errors and both
 `BATTLESPACE_SHOWCASE_COURTYARD_CHECK_PASSED`. The check loads the actual
 viewer scene, dispatches programmatic viewport events, checks camera bounds
 and reset, and observes local prop picking, selection feedback and clearing.
-It does not observe physical pointer use, graphical pixels or representative
-hardware performance. The [development and validation guide](<development-validation.md>)
+It operates the same finish and playback buttons, checks both applied bench
+materials, preserves selection and picking identity across the finish change,
+checks two distinct sculpture poses, pause/resume and looping, and verifies
+that the sculpture root and picking shape do not move. This is a programmatic
+behavior check, not observation of physical pointer use, graphical pixels or
+representative hardware performance. The [development and validation guide](<development-validation.md>)
 describes how it participates in CI.
 
-The prop layout is local, non-authoritative presentation content. The camera
-and selection controls only change the local view or its feedback; they do not
-operate a world, establish an external consumption contract, verify platform
-integration or implement gameplay. Replaceable representations and animation
-playback in this viewer are not established by this check.
+The prop layout is local, non-authoritative presentation content. The camera,
+selection, finish and playback controls only change the local view, its
+feedback or visual representation; they do not operate a world, establish an
+external consumption contract, verify platform integration or implement
+gameplay.
 
 ## Desktop exports
 
