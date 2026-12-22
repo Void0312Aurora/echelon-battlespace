@@ -25,9 +25,9 @@ pass, failure, pending or not applicable.
 | Lane | Selection and evidence |
 | --- | --- |
 | Documents | Any changed path (a removed reference target can break links); maintained Markdown path check. |
-| Source | Non-document changes outside engine or production asset trees; maintained bounded source-only unit tests, including routing contracts. No historical local research or upstream suites. |
+| Source | Non-document changes outside engine or production asset trees, editable Python asset generators, and the checked-in generated reference texture; maintained bounded source-only unit tests, including routing and source/output consistency contracts. No historical local research or upstream suites. |
 | Engine | Game project/configuration, relevant assets/fixtures or CI/router changes; actual pinned Godot headless import and foundation startup, once the project exists. |
-| Visual assets | Game project, asset/fixture and validation workflow changes run the reference-room import/load smoke with the same pinned engine; a missing canonical fixture in the established project fails the check; no graphical or performance acceptance. |
+| Visual assets | Game project, asset/fixture and validation workflow changes run the reference-room slice smoke with the same pinned engine; a missing canonical fixture in the established project fails the check; no graphical or performance acceptance. |
 
 The initial source suite uses stdlib fixtures. Optional PNG integration tests
 report a skip when Pillow is not installed; that invocation does not qualify
@@ -52,8 +52,8 @@ scope. When required, independent Linux and Windows x86_64 runner jobs fetch
 the exact official pinned stock engine, verify SHA-256, check the engine
 version and require a successful headless import and startup marker without
 engine/script errors. The workflow does not fetch full export templates.
-Graphical rendering, desktop export/launch and the future reference-asset
-visual checks remain separately qualified work. Do not treat a skipped job as
+Graphical rendering, desktop export/launch and visual quality and performance
+remain separately qualified work. Do not treat a skipped job as
 an engine pass, nor a successful headless test as a graphical or export pass.
 Retain check logs, runner platform, relevant tool versions, failed command and
 review disposition with the PR or issue. Retry only an affected, understood
@@ -62,7 +62,7 @@ failure; unrelated upstream suites are out of scope.
 Use the local command with the same comparison base to investigate source
 failures. For engine failures compare the pinned version, import output,
 startup output and platform. Missing required prerequisites are failures;
-pending reference-scene checks are not acceptance evidence. The current [reference import slice](<../../game/fixtures/reference_room/README.md>) checks actual mesh/material loading and its own startup marker; future graphical and performance checks remain separate.
+pending reference-scene checks are not acceptance evidence. The current [reference fixture slices](<../../game/fixtures/reference_room/README.md>) check actual import and material binding, AnimationPlayer poses, local inspection signals and their individual startup markers; graphical observations and performance remain separate.
 
 ## Asset and dependency handling
 

@@ -1,4 +1,4 @@
-# Reference-room lamp source
+# Reference-room asset sources
 
 This original neutral geometric lamp is a public, purpose-made game test
 asset. The editable procedural source is [build_lamp.py](<build_lamp.py>)
@@ -23,3 +23,17 @@ Inspect the exporter exit, GLB contents and engine import rather than relying
 on the operator's output alone. Draco compression is not used or needed; the
 local exporter reported the optional compressor unavailable. No external
 textures or animation data are included in this first sample.
+
+## Surface pattern
+
+The original [surface pattern](<../../../game/fixtures/reference_room/surface_pattern.png>)
+is a 32×32 RGB PNG with a broad muted band (CC0 1.0 on the asset).
+[build_surface_pattern.py](<build_surface_pattern.py>) is its editable
+Apache-2.0 procedural source, using Python 3.12 standard-library PNG encoding.
+It requires no external image/reference.
+
+```sh
+python -B assets/source/reference_room/build_surface_pattern.py --output game/fixtures/reference_room/surface_pattern.png
+```
+
+The material slice consumes the imported PNG through a Godot shader sampler.

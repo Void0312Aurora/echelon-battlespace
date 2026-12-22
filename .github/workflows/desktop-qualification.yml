@@ -3,6 +3,11 @@ name: Native desktop qualification
 # Full export templates are large. Run only for explicit qualification, not every PR.
 on:
   workflow_dispatch:
+    inputs:
+      graphics:
+        description: "Also capture actual graphical frames (virtual Linux display; Windows runner display)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,4 +29,26 @@ jobs:
         with:
           python-version: "3.12"
       - name: Verify official templates, export and launch the native application
+        if: '!inputs.graphics'
         run: python -B -X utf8 tools/maintenance/qualify_desktop.py
+      - name: Capture Linux desktop frames on a virtual X11 display
+        if: inputs.graphics && runner.os == 'Linux'
+        shell: bash
+        run: |
+          if ! command -v xvfb-run >/dev/null || ! command -v xauth >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth
+          fi
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" python -B -X utf8 tools/maintenance/qualify_desktop.py --graphics-output "$RUNNER_TEMP/battlespace-graphics"
+      - name: Capture Windows desktop frames
+        if: inputs.graphics && runner.os == 'Windows'
+        shell: pwsh
+        run: python -B -X utf8 tools/maintenance/qualify_desktop.py --graphics-output "$env:RUNNER_TEMP/battlespace-graphics"
+      - name: Retain frame and log receipts (not exported binaries)
+        if: always() && inputs.graphics
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: graphical-receipts-${{ runner.os }}
+          path: ${{ runner.temp }}/battlespace-graphics/
+          if-no-files-found: warn
+          retention-days: 14

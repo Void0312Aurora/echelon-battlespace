@@ -1,7 +1,6 @@
-# Reference-room visual fixture — import slice
+# Reference-room visual fixture
 
-This is a first bounded M0-D fixture increment, not a finished visual
-prototype. It instantiates the original
+This is a bounded M0-D fixture, not a finished visual prototype. It instantiates the original
 [foundation room](<../../scenes/foundation_room.tscn>) and one original low-poly
 [lamp model](<lamp.glb>), intended to establish Blender-to-Godot interchange
 with no external asset dependencies. The maintained
@@ -23,13 +22,52 @@ The second invocation must exit 0, emit
 The import slice verifies each of the three named parts has a mesh surface and
 a material. This is an import/load check, not a judgement of orientation,
 surface appearance, animation, interaction, graphics or performance.
-Use the third command in a real graphics session for visual inspection;
-future visual acceptance will record actual captures and settings. Keep other
-slices independently runnable as they are implemented.
+Use the third command in a real graphics session for visual inspection.
 
-Known limit: the initial lamp only contains ordinary static glTF materials.
-Stylized shader/texture, simple animation, camera/UI and performance slices
-remain subsequent M0-D work.
+## Independently runnable slices
+
+All slices reuse the first room and lamp. Import the project once, then run
+each scene with the documented pinned engine. For a headless check, append
+`--quit-after 3` and use `--headless`. For ordinary graphical inspection,
+omit both flags and operate the visible scene.
+
+| Scene (under this directory) | Headless witness | Graphical observation |
+| --- | --- | --- |
+| [import_slice.tscn](<import_slice.tscn>) | Three named mesh parts with materials; `BATTLESPACE_REFERENCE_IMPORT_READY`. | Inspect size, orientation, and colors. |
+| [material_slice.tscn](<material_slice.tscn>) | Two parameterized overrides share [the stylized shader](<stylized_surface.gdshader>) and the imported [texture](<surface_pattern.png>); `BATTLESPACE_REFERENCE_MATERIAL_READY`. | Inspect the original low-poly shape, lighting bands, and material contrast. |
+| [animation_slice.tscn](<animation_slice.tscn>) | An actual AnimationPlayer clip drives the shade to both signed tilt poses; `BATTLESPACE_REFERENCE_ANIMATION_READY`. | Observe the looping tilt and its transitions. |
+| [inspection_slice.tscn](<inspection_slice.tscn>) | Button signals change the room viewpoint and selected prop label, then restore the initial state; `BATTLESPACE_REFERENCE_INSPECTION_READY`. | Click the visible buttons and check both viewpoints and labels. |
+
+For example:
+
+```sh
+godot --headless --path game --quit-after 3 res://fixtures/reference_room/material_slice.tscn
+godot --path game res://fixtures/reference_room/inspection_slice.tscn
+```
+
+The automated runner requires each scene's own witness and rejects errors.
+This verifies resource binding and local scene behavior; headless rendering
+does not demonstrate the shader's pixel appearance, visual animation quality,
+or actual mouse interaction. The model and original texture/material assets are CC0;
+the authored shader and scripts are Apache-2.0. Representative graphical
+performance measurement remains pending.
+
+## Graphical frame receipts
+
+On an actual desktop display, the same scene can produce a bounded PNG
+frame receipt and exit normally:
+
+```sh
+godot --path game --windowed --resolution 960x540 res://fixtures/reference_room/material_slice.tscn -- --capture-frame /absolute/path/material.png
+```
+
+The opt-in capture rejects a headless backend and uniform/empty frames. It
+records the display backend, renderer, adapter and image dimensions.
+The [native qualification guide](<../../../docs/guides/godot-development.md>)
+describes the combined on-demand receipt. Inspect actual pixels and interact
+with the normal graphical scene before visual acceptance. A captured still
+does not demonstrate smooth animation or real pointer interaction, and a
+virtual software-rendered display does not establish representative performance.
 
 ## Optional shared-resource preflight
 

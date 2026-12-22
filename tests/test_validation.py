@@ -50,6 +50,17 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(self.states(["game/scenes/foundation_room.gd"])["visual_assets"], "required")
         self.assertEqual(self.states(["game/toolchain.json"])["visual_assets"], "required")
 
+    def test_reference_texture_source_and_output_route_to_source_tests(self):
+        self.project()
+        for path in ("assets/source/reference_room/build_surface_pattern.py",
+                     "game/fixtures/reference_room/surface_pattern.png"):
+            with self.subTest(path=path):
+                self.assertEqual(self.states([path]),
+                                 {"documents": "required", "source": "required",
+                                  "engine": "required", "visual_assets": "required"})
+        self.assertEqual(self.states(["game/fixtures/reference_room/lamp.glb"])["source"],
+                         "not-applicable")
+
     def test_deleted_engine_project_does_not_silently_skip(self):
         result = self.states(["game/project.godot"])
         self.assertEqual(result["engine"], "required")
@@ -76,18 +87,27 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(validate.select(paths, self.root)["visual_assets"][0], "required")
         self.assertEqual(validate.select(None, self.root)["visual_assets"][0], "required")
 
-    def test_reference_fixture_requires_its_own_marker(self):
+    def test_each_reference_slice_requires_its_own_marker(self):
         self.project()
-        fixture = self.root / validate.REFERENCE_SCENE
-        fixture.parent.mkdir(parents=True)
-        fixture.write_text("", encoding="utf-8")
+        for scene, _ in validate.REFERENCE_SLICES:
+            fixture = self.root / scene
+            fixture.parent.mkdir(parents=True, exist_ok=True)
+            fixture.write_text("", encoding="utf-8")
         pin = ("4.8-stable", "4.8.stable.official.6b1d9928d", {}, set())
+        markers = [marker for _, marker in validate.REFERENCE_SLICES]
+        prefix = [pin[1], "import OK", validate.MARKER]
         with patch.object(validate, "engine_pin", return_value=pin), patch.object(validate, "host_target", return_value="linux-x86_64"):
-            for output, expected in [(validate.REFERENCE_MARKER, "passed"),
-                                     (validate.MARKER, "failed"),
-                                     ("ERROR: fixture broken\n" + validate.REFERENCE_MARKER, "failed")]:
-                with self.subTest(output=output), patch.object(validate, "run", side_effect=[pin[1], "import OK", validate.MARKER, output]):
-                    self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], expected)
+            with patch.object(validate, "run", side_effect=prefix + markers) as runner:
+                self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], "passed")
+                self.assertEqual(runner.call_count, 3 + len(markers))
+            for i, marker in enumerate(markers):
+                for bad_output in (validate.MARKER, "ERROR: fixture broken\n" + marker,
+                                   "SHADER ERROR: fixture broken\n" + marker):
+                    with self.subTest(slice=i, output=bad_output), patch.object(validate, "run", side_effect=prefix + markers[:i] + [bad_output]):
+                        self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], "failed")
+            (self.root / validate.REFERENCE_SLICES[-1][0]).unlink()
+            with patch.object(validate, "run", side_effect=prefix + markers[:-1]):
+                self.assertEqual(validate.check_engine(self.root, executable="godot", reference=True)[0], "failed")
 
     def test_full_check_and_no_changes_are_distinct(self):
         self.assertEqual(self.states(None)["source"], "required")

@@ -117,6 +117,25 @@ binaries and the downloaded editor/templates are not uploaded. The native
 headless check does not observe a graphical window or certify rendering; record
 that separately using the desktop launch instructions above.
 
+For opt-in graphical receipts on a host with a usable display, use:
+
+```text
+python -B -X utf8 tools/maintenance/qualify_desktop.py --graphics-output PATH_TO_NEW_DIRECTORY
+```
+
+This runs the native exported application in windowed mode and independently
+captures the source reference fixture slices with the same pinned editor.
+It requires actual non-headless display/renderer metadata, a successful
+startup and capture witness and a non-uniform viewport PNG, and records the
+frame/log hashes. The manually dispatched workflow's graphics input selects
+this path; the Linux hosted runner uses a virtual X11/software-renderer
+display and the Windows hosted runner requires a usable graphical backend.
+Failures are reported, not substituted with headless or skipped successes.
+Only original screenshot and diagnostic log receipts are uploaded, not
+binary exports or engine templates. These are frame-capture receipts and
+must be visually reviewed; normal interactive desktop observations and
+representative performance measurements remain separate.
+
 ## Source and rights
 
 Project settings and the startup script are original project software under

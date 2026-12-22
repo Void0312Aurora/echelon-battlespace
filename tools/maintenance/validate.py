@@ -23,6 +23,13 @@ ENGINE_ROUTER = "tools/maintenance/validate.py"
 MARKER = "BATTLESPACE_FOUNDATION_READY"
 REFERENCE_SCENE = "game/fixtures/reference_room/import_slice.tscn"
 REFERENCE_MARKER = "BATTLESPACE_REFERENCE_IMPORT_READY"
+# Real, independently runnable reference scenes; not a generic fixture framework.
+REFERENCE_SLICES = (
+    (REFERENCE_SCENE, REFERENCE_MARKER),
+    ("game/fixtures/reference_room/material_slice.tscn", "BATTLESPACE_REFERENCE_MATERIAL_READY"),
+    ("game/fixtures/reference_room/animation_slice.tscn", "BATTLESPACE_REFERENCE_ANIMATION_READY"),
+    ("game/fixtures/reference_room/inspection_slice.tscn", "BATTLESPACE_REFERENCE_INSPECTION_READY"),
+)
 ANSI_CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
@@ -58,14 +65,20 @@ def select(paths, root=ROOT):
                   p.startswith(".github/") for p in changed)
     # Source-link targets may disappear when any kind of path changes.
     docs = full or bool(paths)
-    source = full or any(not p.startswith(("game/", "assets/", "fixtures/"))
-                         for p in changed)
+    # Editable Python asset generators have source-test consumers; a changed
+    # generated texture also needs its source/output consistency witness.
+    source = full or any(
+        not p.startswith(("game/", "assets/", "fixtures/"))
+        or (p.startswith("assets/source/") and Path(p).suffix.lower() == ".py")
+        or p == "game/fixtures/reference_room/surface_pattern.png"
+        for p in changed
+    )
     engine = full or game or fixture or routing
     project_exists = (root / "game/project.godot").is_file()
     visual_affected = full or game or fixture or routing
     # Removing a known fixture is not equivalent to a not-yet-created fixture.
     reference_affected = any(p.startswith("game/fixtures/reference_room/") for p in changed)
-    reference_exists = (root / REFERENCE_SCENE).is_file()
+    reference_exists = any((root / scene).is_file() for scene, _ in REFERENCE_SLICES)
     visual_status = ("required" if visual_affected and (full or project_exists or game or reference_exists or reference_affected)
                      else "pending" if visual_affected else "not-applicable")
     engine_status = ("required" if full or game or (engine and (project_exists or reference_exists or reference_affected)) else
@@ -81,7 +94,7 @@ def select(paths, root=ROOT):
                    "Waiting for the engine project." if engine_status == "pending" else
                    "No affected engine inputs."),
         "visual_assets": (visual_status,
-                          "Reference-room model/material import and load smoke only; not graphics acceptance."
+                          "Reference-room import, material binding, animation pose and inspection-control smoke; not graphics acceptance."
                           if visual_status == "required" else
                           "The reference fixture is not yet defined." if visual_status == "pending"
                           else "No affected asset/fixture inputs."),
@@ -168,23 +181,24 @@ def check_engine(root, executable=None, download=False, reference=False):
         base = [binary, "--headless", "--path", "game"]
         for flags in (["--editor", "--import", "--quit"], ["--quit-after", "3"]):
             output = run(base + flags, root)
-            if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
+            if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|SHADER ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
                 raise ValueError("Godot reported an engine or script error")
         if MARKER not in [line.strip() for line in output.splitlines()]:
             raise ValueError("Godot did not emit the foundation startup marker")
         if reference:
             try:
-                if not (root / REFERENCE_SCENE).is_file():
-                    raise ValueError("Required reference fixture scene is absent")
-                output = run(base + ["--quit-after", "3", "res://" + REFERENCE_SCENE.removeprefix("game/")], root)
-                if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
-                    raise ValueError("Godot reported a reference fixture error")
-                if REFERENCE_MARKER not in [line.strip() for line in output.splitlines()]:
-                    raise ValueError("Reference fixture did not emit its own import marker")
-                return "passed", "Actual reference import/load marker and no engine/script errors."
+                for scene, marker in REFERENCE_SLICES:
+                    if not (root / scene).is_file():
+                        raise ValueError(f"Required reference fixture scene is absent: {scene}")
+                    output = run(base + ["--quit-after", "3", "res://" + scene.removeprefix("game/")], root)
+                    if re.search(r"(?mi)^\s*(?:SCRIPT ERROR|SHADER ERROR|ERROR|Parse Error):", ANSI_CSI.sub("", output)):
+                        raise ValueError(f"Godot reported a reference fixture error: {scene}")
+                    if marker not in [line.strip() for line in output.splitlines()]:
+                        raise ValueError(f"Reference fixture did not emit its own marker: {scene}")
+                return "passed", "All reference slice markers (import, material, animation, inspection); no engine/script errors."
             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
                 print(f"visual_assets: {error}", file=sys.stderr, flush=True)
-                return "failed", "Reference import/load failed; see command output."
+                return "failed", "Reference slice failed; see command output."
     return None
 
 
