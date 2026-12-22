@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -18,6 +19,74 @@ class DesktopQualificationTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.root, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def commit_source(self):
+        self.git("add", ".")
+        self.git("-c", "user.name=Native Test", "-c", "user.email=test@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "Synthetic source")
+
+    def init_source(self):
+        self.git("init", "-q")
+        (self.root / "tracked.txt").write_text("source", encoding="utf-8")
+        (self.root / ".gitignore").write_text("/tmp/\n", encoding="utf-8")
+        self.commit_source()
+
+    def test_source_receipt_requires_clean_committed_checkout(self):
+        self.init_source()
+        expected = {"source_commit": self.git("rev-parse", "HEAD"),
+                    "source_tree": self.git("rev-parse", "HEAD^{tree}")}
+        self.assertEqual(desktop.clean_source(self.root), expected)
+        (self.root / "tmp").mkdir()
+        (self.root / "tmp" / "ignored.txt").touch()
+        self.assertEqual(desktop.clean_source(self.root), expected)
+        untracked = self.root / "other.txt"
+        untracked.touch()
+        with self.assertRaisesRegex(ValueError, "clean committed"):
+            desktop.clean_source(self.root)
+        untracked.unlink()
+        tracked = self.root / "tracked.txt"
+        tracked.write_text("changed", encoding="utf-8")
+        # Dirty sources are rejected before reaching engine acquisition.
+        with patch.object(validate, "install_engine") as download:
+            with self.assertRaisesRegex(ValueError, "clean committed"):
+                desktop.qualify(self.root)
+            download.assert_not_called()
+        self.git("add", "tracked.txt")
+        with self.assertRaisesRegex(ValueError, "clean committed"):
+            desktop.clean_source(self.root)
+        self.commit_source()
+        with self.assertRaisesRegex(ValueError, "commit or tree changed"):
+            desktop.require_unchanged_source(self.root, expected)
+
+    def test_native_receipt_binds_clean_commit_and_tree_without_engine_execution(self):
+        self.init_source()
+        expected = desktop.clean_source(self.root)
+        # Mock the engine I/O and provide only synthetic output. This tests
+        # receipt provenance, not actual native export or renderer behavior.
+        version = "synthetic-version"
+        def fake_run(command, cwd, timeout=180):
+            if "--version" in command:
+                return version
+            if "--export-release" in command:
+                Path(command[-1]).write_bytes(b"synthetic binary")
+            if "--log-file" in command:
+                Path(command[-1]).write_text(validate.MARKER, encoding="utf-8")
+            return ""
+
+        with patch.object(validate, "host_target", return_value="linux-x86_64"), \
+             patch.object(desktop, "template_pin", return_value=("4.8-stable", version, {"sha256": "0" * 64})), \
+             patch.object(validate, "install_engine", return_value="synthetic-editor"), \
+             patch.object(desktop, "install_templates", return_value="synthetic-templates"), \
+             patch.object(validate, "run", side_effect=fake_run), \
+             patch("builtins.print"):
+            result = desktop.qualify(self.root, archive=Path("synthetic.tpz"))
+        for key, value in expected.items():
+            self.assertEqual(result[key], value)
+        self.assertIs(result["source_dirty"], False)
 
     def archive(self, target, version="4.8.stable", omit=None):
         archive = self.root / "templates.tpz"

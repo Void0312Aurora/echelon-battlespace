@@ -11,8 +11,11 @@ verification; no environment installation is performed here.
 
 For the tracked reference-room lamp and surface-pattern texture, see the separate optional
 [shared-resource preflight](<../../game/fixtures/reference_room/README.md#optional-shared-resource-preflight>)
-using a trusted local EF checkout. It needs only the Python standard library
-and does not require Pillow or ignored experiment artifacts.
+using a trusted local EF checkout. The wrapper needs only the Python standard
+library and does not require Pillow or ignored experiment artifacts. Recording
+an optional change-review receipt also requires Git to observe the exact local
+checkout revision and dirty state; it does not acquire EF or verify an arbitrary
+checkout's support status.
 
 ## Verify existing results
 
